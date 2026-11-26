@@ -103,9 +103,17 @@ def _rules(css):
     return out
 
 
+REM = re.compile(r"(?<![\w.-])(\d*\.?\d+)rem\b")
+
+
+def _rem(m):
+    """Material's root font is 20px or more, not 16px: rem sizes follow the site's body text instead (--r, style.html)."""
+    return f"calc({m.group(1)}*var(--r))"
+
+
 def material(h):
     """Same rewrite as the published copies: dark mode follows the site's toggle (body[data-md-color-scheme]) instead
-    of the stand-alone page's prefers-color-scheme / :root[data-theme]; links to the old notes become relative."""
+    of the stand-alone page's prefers-color-scheme / :root[data-theme]; rem -> calc(x*var(--r)); links to the old notes become relative."""
     def css(c):
         keep = []
         for pre, body in _rules(c):
@@ -116,7 +124,7 @@ def material(h):
             else:
                 keep.append(f"{pre.replace(OLD_DARK, DARK)}{{{body}}}")
         return "\n".join(keep)
-    h = re.sub(r"<style>(.*?)</style>", lambda m: "<style>\n" + css(m.group(1)) + "\n</style>", h, flags=re.S)
+    h = re.sub(r"<style>(.*?)</style>", lambda m: "<style>\n" + REM.sub(_rem, css(m.group(1))) + "\n</style>", h, flags=re.S)
     return h.replace("https://decoding-access-om3.readthedocs.io/mom6/coriolis-term/", "../coriolis-term/")
 
 
