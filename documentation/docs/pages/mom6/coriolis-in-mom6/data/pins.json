@@ -1,0 +1,68 @@
+{
+ "commit": "d11a149ccba676d524312328f7eb62560a156dc3",
+ "pins": [
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 33,
+   "end": 46,
+   "what": "list of CORIOLIS_SCHEME options",
+   "sha256": "967361fce6688066e6ecdf786bd548be470b0f7f9f79b9c2e4d885626ee064c4"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 525,
+   "end": 532,
+   "what": "definition of q (abs_vort / h_q)",
+   "sha256": "a30474481bc1f56b7b32256b57fbbd10786a23a1b61ecc4774d0afc0bc8b4976"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 709,
+   "end": 714,
+   "what": "SADOURNY75_ENERGY CAu stencil",
+   "sha256": "4cba8d1aa1927512925ca4a5acf8b41e8c7192a26963b6d32d7853375dfdb009"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 716,
+   "end": 720,
+   "what": "SADOURNY75_ENSTRO CAu stencil",
+   "sha256": "c6bfa8c36c69f44397e85ce039c3245f41a2284a12f65e20e45c94aaf4a3ffde"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 884,
+   "end": 896,
+   "what": "BOUND_CORIOLIS clamp on CAu",
+   "sha256": "efedddf76b3931a8bc7e8332f2a0ef0bb620a2d36611b9d9511470e893a31533"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 936,
+   "end": 941,
+   "what": "SADOURNY75_ENERGY CAv stencil",
+   "sha256": "4b64d85a213951857258bd05841dc5670e0849176f09d1447b71aaa2e7a33c5a"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 943,
+   "end": 947,
+   "what": "SADOURNY75_ENSTRO CAv stencil",
+   "sha256": "63027bd8acfa7088e8a5d0b3e0d390d7f3a1c4faa50c0819877f648195e458c2"
+  },
+  {
+   "file": "src/core/MOM_barotropic.F90",
+   "start": 3050,
+   "end": 3063,
+   "what": "barotropic Sadourny Coriolis stencil",
+   "sha256": "0dc64e091ce4e2e3ae97bf2c0499a91eacf0f60b0e88b83f51cdf637c3405e25"
+  },
+  {
+   "file": "src/core/MOM_barotropic.F90",
+   "start": 5766,
+   "end": 5771,
+   "what": "SADOURNY parameter and default",
+   "sha256": "e86a12e291f9568d57859e027a3977eff7ecea87f90a9369b4df48d5acae712d"
+  }
+ ]
+}

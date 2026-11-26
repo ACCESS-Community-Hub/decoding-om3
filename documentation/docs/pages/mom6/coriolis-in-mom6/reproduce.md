@@ -1,0 +1,102 @@
+---
+title: Coriolis in MOM6 · reproducing the page
+render_macros: false
+---
+
+# Reproducing *Coriolis in MOM6*
+
+This folder holds the page and everything behind it. You can edit the text without any model output. Redrawing a model-output figure needs the runs, and those are made from the
+[mom6-coriolis-configs](https://github.com/chrisb13/mom6-coriolis-configs) repository with the
+[ACCESS Experiment Generator](https://github.com/ACCESS-NRI/access-experiment-generator) and payu on NCI Gadi.
+
+## What is where
+
+| Path | What it holds |
+|---|---|
+| `index.md` | the page text (Markdown) |
+| `../../../assets/coriolis-in-mom6/NN_*.html` | the figures, frozen: inline SVG and, for the animations, the script that drives them. The page includes them with `--8<--` lines |
+| `../../../assets/coriolis-in-mom6/style.html` | the page's own styles (figure colours, badges, tables), included at the top of `index.md` |
+| `scripts/` | checks, analysis and figure-drawing code (one flat folder, so imports work) |
+| `scripts/paths.py` | the one place that says where model output is found |
+| `data/` | the small files the §6 figures are drawn from, and recorded check results |
+| `lean/Coriolis.lean` | the machine-checked proofs (check 1) |
+
+## Editing the text
+
+Edit `index.md` and preview the site locally:
+
+```bash
+cd documentation
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+READTHEDOCS_CANONICAL_URL=http://localhost/ .venv/bin/mkdocs serve
+```
+
+Leave the `--8<--` include lines alone unless you are moving a figure. Each badge (for example `✔ 3 · pinned source`) is a link to its entry in Appendix D, at the end of the page. That entry says how the claim was checked. If you change a claim, update its entry too.
+
+## The model runs
+
+Each model-output figure comes from one sweep in mom6-coriolis-configs (`experiment-generator/*.yaml`). The sweep is run with
+`experiment-generator/pbs/gen_and_run.pbs`. The configs repository's README explains how to run a sweep (set `test_path`, then `qsub`) and where payu puts the output.
+
+| Page | Figure(s) | Sweep (configs repo) | Runs read (payu archive names) | Analysis → data | Drawn by |
+|---|---|---|---|---|---|
+| §3 tiny ocean | 03, 04, 05, 07 | `toy_all.yaml` (1 step, `NRUNS=1`) | `coriolis_toy9-toy-<scheme>-*` | `check_toy.py` (check 2b, prints and `--json`) | `toy_anim.py`, `toy_section.py`, `real.py` (`toy_panels`), `figures.py` |
+| §4 gyre | 09, 10 | `gyre_schemes.yaml`; Munk checks `gyre_nodrag.yaml`, `gyre_munk.yaml` | `coriolis_gyre3-gyre-*`, `coriolis_gyre_nodrag-*`, `coriolis_gyre_munk-*` | `munk_check.py` (where the boundary current reverses, quoted in §4) | `real.py` (`gyre`, `vort`) |
+| §5 jet | 13, 14, 15 | `jet.yaml` | `coriolis_jet-jet{A,B,S}-*` | read directly | `real.py` (`jet`, `ee`, `split`) |
+| §6 ACCESS-OM3 100 km | 16 | `om3_100km.yaml` (`NRUNS=2`, 2 years) | `om3_100km-om3-{energy,enstro,ah90}` | `om3_100km.py` → `data/om3_100km/*.json` | `global100.py` |
+| §6 ANU-TUB 0.25° | 17 | `anu_tub_spinup.yaml` (5 years), then `perturb_restart.py`, then `anu_tub_branches.yaml` (3 years each) | `tub-enstro`, `tub-energy`, `tub-enstro-pert` | `tub_compare.py` → `data/tub_compare.json`; `tub_bands_by_year.py` → `data/tub025.json` | `tub025.py` |
+
+Figures 02, 06 and 08, 11, 12 need no model output. Figure 02 is an analytical calculation (`mockups.py`) and figure 06 is the corner diagram (`corner.py`). Figures 08, 11 and 12 are mock-ups of figures still to come (`mockups.py`). Figure 01 is the C-grid diagram (`figures.py`).
+
+The MOM6-only cases (toy, gyre, jet) use `mom6-solo` from `access-om3/2026.05.004` (MOM6 `d11a149`) on the `normalsr` queue.
+The 100 km and ANU-TUB sweeps start from the upstream configurations at a fixed commit and change only the Coriolis
+settings, plus the run bookkeeping.
+
+### Pointing the scripts at the runs
+
+```bash
+export CORIOLIS_ARCHIVE=/scratch/$PROJECT/$USER/mom6/archive   # payu's default; set this if you used another laboratory
+export CORIOLIS_TOY_INPUT=/scratch/$PROJECT/$USER/mom6/input/coriolis-toy   # h_ic.nc, topog.nc from the toy branch's input/make_inputs.py
+export HDF5_USE_FILE_LOCKING=FALSE
+cd scripts
+python om3_100km.py            # writes ../data/om3_100km/{ke,summary,depth}.json (and a quick-look maps.png)
+python tub_compare.py          # writes ../data/tub_compare.json
+python tub_bands_by_year.py    # writes ../data/tub025.json
+python redraw.py --out ../redrawn          # redraws every figure and compares it with the published copy
+```
+
+The 100 km and ANU-TUB runs set payu's `experiment:` name, so their archive folders have no hash suffix. The
+Experiment Generator runs (toy, gyre, jet) are found as `<repository_directory>-<branch>-<hash>`.
+
+On NCI the analysis was run with the `analysis3` environment (`/g/data/xp65`), which has `netCDF4`, `xarray`,
+`matplotlib` and `contourpy`.
+
+### Redrawing a figure
+
+`scripts/redraw.py [FIGURE_ID ...]` calls the code that drew each figure and writes the result to `--out`. Then it compares
+that with the published file in `assets/coriolis-in-mom6/`, byte for byte. When this folder was set up, all 17 figures
+redrew identically from the runs, and the analysis scripts above rewrote every file in `data/` identically.
+
+To change a figure, edit its drawing script, redraw it, check the result, and copy the redrawn file over the published one.
+A caption can also be edited directly in the published file, but then `redraw.py` will report the difference until the
+script is changed to match.
+
+## The checks that need no model run
+
+```bash
+cd scripts
+lean ../lean/Coriolis.lean                  # check 1: every theorem accepted, no sorry
+python fsrc.py /path/to/MOM6                # check 2a: the Fortran statements, rewritten mechanically and run
+python schemes_check.py                     # check 2a: conservation tests; rewrites ../data/schemes.json
+python check_pins.py /path/to/MOM6          # check 3: fails if any quoted line range changed
+python check_toy.py [--json out.json]      # check 2b: hand formulas against the compiled model (needs the toy runs)
+```
+
+`/path/to/MOM6` is a checkout of [ACCESS-NRI/MOM6](https://github.com/ACCESS-NRI/MOM6) at `d11a149`, the commit
+in the `access-om3/2026.05.004` release. `check_toy.py` finds the toy runs through `paths.py`, like the figure scripts.
+
+## Still to come
+
+- The Tasman Sea regional runs (1/4°, 1/10°, 1/20°): the configuration branches and generation instructions go into
+  mom6-coriolis-configs once the spin-ups finish. Their inputs are generated, not stored.
+- The links to mom6-coriolis-configs point at branch names. They will be pinned to commits once that repository's history is final.

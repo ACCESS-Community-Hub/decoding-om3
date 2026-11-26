@@ -1,0 +1,32 @@
+"""Where the scripts find things. One place to change.
+
+ARCHIVE  payu archive with the runs made from the mom6-coriolis-configs sweeps (see ../reproduce.md).
+         Set CORIOLIS_ARCHIVE, or it defaults to payu's default laboratory, /scratch/$PROJECT/$USER/mom6/archive.
+TOY_INPUT  the toy's input folder (h_ic.nc, topog.nc), made by input/make_inputs.py on the toy-8x8 branch.
+         Set CORIOLIS_TOY_INPUT, or it defaults to <laboratory>/input/coriolis-toy.
+DATA     ../data, the small files the page's figures are drawn from.
+"""
+import os
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / "data"
+ARCHIVE = Path(os.environ.get("CORIOLIS_ARCHIVE") or
+               f"/scratch/{os.environ.get('PROJECT', 'PROJECT')}/{os.environ.get('USER', 'USER')}/mom6/archive")
+TOY_INPUT = Path(os.environ.get("CORIOLIS_TOY_INPUT") or ARCHIVE.parent / "input/coriolis-toy")
+
+# toy sweep (experiment-generator/toy_all.yaml): CORIOLIS_SCHEME value -> branch name
+TOY = {"SADOURNY75_ENERGY": "toy-energy", "SADOURNY75_ENSTRO": "toy-enstro", "ARAKAWA_HSU90": "toy-ah90",
+       "ARAKAWA_LAMB81": "toy-al81", "ARAKAWA_LAMB_BLEND": "toy-alblend", "ROBUST_ENSTRO": "toy-robust",
+       "WENOVI3RD_PV_ENSTRO": "toy-weno3", "WENOVI5TH_PV_ENSTRO": "toy-weno5", "WENOVI7TH_PV_ENSTRO": "toy-weno7"}
+
+
+def run(repo, branch, segment="output000"):
+    """Output folder of one Experiment Generator branch: <ARCHIVE>/<repo>-<branch>-<uuid>/<segment>."""
+    hits = sorted(ARCHIVE.glob(f"{repo}-{branch}-[0-9a-f]*/{segment}"))
+    return hits[0] if hits else ARCHIVE / f"{repo}-{branch}-MISSING" / segment
+
+
+def toy(scheme):
+    """Output folder of the toy run for one CORIOLIS_SCHEME value."""
+    return run("coriolis_toy9", TOY[scheme])
