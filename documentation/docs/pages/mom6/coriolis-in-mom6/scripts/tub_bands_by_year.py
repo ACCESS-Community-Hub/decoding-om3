@@ -14,7 +14,7 @@ for lo, hi in BANDS:
         out.append(" ".join(f"{k[:6]} {100*(data[k][o]['ke'][m].sum()/c-1):+5.1f}%" for k in RUNS if k != "ENSTRO"))
     print(f"{lab:12} | " + " | ".join(f"yr{data['ENSTRO'][o]['year']}: {s}" for o, s in zip(common, out)))
 
-# Save for the page (page/tub025.py): per model year, % vs ENSTRO, total and by band.
+# Save for the page (tub025.py): per model year, % vs ENSTRO, total and by band.
 import json
 res = {"bands": [], "years": [], "total": {}, "band_pct": {}}
 for lo, hi in BANDS:

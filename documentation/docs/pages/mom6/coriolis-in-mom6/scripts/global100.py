@@ -55,14 +55,14 @@ def section():
     b = band["SADOURNY75_ENERGY"]
     how = ("Three runs of ACCESS-OM3 at 100 km (configuration <code>dev-MC_100km_jra_ryf</code> @ 6130fff, released "
            "executable access-om3/2026.05.004), identical except for one line of <code>MOM_input</code>, made with the ACCESS "
-           "Experiment Generator from <code>sweeps/om3_100km.yaml</code> and run with Payu on Gadi for two years each "
+           "Experiment Generator from <code>experiment-generator/om3_100km.yaml</code> in <a href=\"https://github.com/chrisb13/mom6-coriolis-configs\">mom6-coriolis-configs</a> and run with Payu on Gadi for two years each "
            "(repeat-year JRA55-do forcing, <code>BOUND_CORIOLIS = True</code> in all three). (a) MOM6's own whole-ocean kinetic "
            "energy (<code>En</code> in <code>ocean.stats</code>), every fifth day. (b) Year-2 monthly kinetic energy on depth levels "
            "(<code>KE</code>), times cell volume, summed over each depth band; this measure puts the whole-ocean gap at "
            f"{100*(sum(json.load(open(D/'depth.json'))['ke_volint']['SADOURNY75_ENERGY'])/sum(json.load(open(D/'depth.json'))['ke_volint']['SADOURNY75_ENSTRO'])-1):.0f}% "
            "rather than the "
            f"{pe:.0f}% of panel (a), because it is computed differently, but both agree on the direction. Drawn by "
-           "<code>page/global100.py</code> from numbers saved by <code>page/om3_100km.py</code>.")
+           "<code>scripts/global100.py</code> from numbers saved by <code>scripts/om3_100km.py</code>.")
     fig = (f'<div class="fig figsvg"><div class="mockbadge realbadge">Model output · ACCESS-OM3 100 km, Gadi, 13–17 Nov</div>'
            f'{figure()}<p class="mockcap">ENERGY and AH90, the two schemes that keep energy exactly, agree with each other '
            f'throughout; ENSTRO, the scheme ACCESS-OM3 uses, has more kinetic energy, and most of the difference is deep.</p>'

@@ -7,7 +7,7 @@ render_macros: false   # the Lean and Fortran listings contain {{ and {%
 
 --8<-- "assets/coriolis-in-mom6/style.html"
 
-<div class="k">Draft v4 · prototype with the first Gadi runs · decoding-om3 · From Theory to MOM6</div>
+<div class="k">Work in progress · decoding-om3 · From Theory to MOM6</div>
 
 How MOM6 turns the Coriolis force, together with the flow's own spin, into arithmetic on its grid. What the `CORIOLIS_SCHEME` setting changes, and what it leaves to other settings. What ACCESS-OM3 uses today. And experiments that show where the choice matters.
 {: .lede }
@@ -22,12 +22,12 @@ How MOM6 turns the Coriolis force, together with the flow's own spin, into arith
     4. **Test in idealised oceans** ([§4](#sec4)–5). Small experiments, first with known answers, then a turbulent jet, run once per scheme to see whether the choice matters and where.
     5. **Scale up** ([§6](#sec6)). The same choice in the full 100 km ACCESS-OM3, to see whether it matters for a realistic ocean, then in an idealised 0.25° basin where eddies form.
     
-    **Going deeper.** Tap any badge for how that claim was checked. [§7](#sec7) lists the runs, [§8](#sec8) every check in one table, [Appendix A](#appA) what “run” means here, and [Appendix B](#appB) the scripts and their output.
+    **Going deeper.** Each badge links to how that claim was checked ([Appendix D](#checks)). [§7](#sec7) lists the runs, [§8](#sec8) every check in one table, [Appendix A](#appA) what “run” means here, and [Appendix B](#appB) the scripts and their output.
     
-    Each badge carries the number of the check behind it (see [§8](#sec8)). Green is done, purple is waiting on a run, amber is waiting on a reference. **Tap any badge** to see exactly how that claim was checked, and its limits. [Appendix A](#appA) says what “run” means; [Appendix B](#appB) has the scripts.
+    Each badge carries the number of the check behind it (see [§8](#sec8)). Green is done, purple is waiting on a run, amber is waiting on a reference. **Select any badge** to jump to exactly how that claim was checked, and its limits; the entry links back. [Appendix A](#appA) says what “run” means; [Appendix B](#appB) has the scripts.
     {: .src }
     
-    On this draft: <span class="b ok">24 checks done</span><span class="b ph">8 waiting on model runs</span><span class="b wn">5 waiting on references</span>
+    So far: <span class="b ok">24 checks done</span><span class="b ph">8 waiting on model runs</span><span class="b wn">5 waiting on references</span>
     {: .tally }
     
     **The checks:** <a class="b ok" href="#chk-0" id="b-0">✔ 1 · Lean proof</a><a class="b ok" href="#chk-1" id="b-1">✔ 2a · run from source text</a><a class="b ok" href="#chk-2" id="b-2">✔ 2b · compiled code</a><a class="b ok" href="#chk-3" id="b-3">✔ 3 · pinned source</a><a class="b ph" href="#chk-4" id="b-4">◻ 4 · model run</a><a class="b ph" href="#chk-5" id="b-5">◻ 5 · exact solution</a><a class="b wn" href="#chk-6" id="b-6">✎ 6 · literature</a>
@@ -499,7 +499,7 @@ An eastward jet in a channel that wraps around, given a small kick, with no fric
 
 **What to notice.** On the fine grid (A) the schemes hardly differ. Every run loses about 5 % of its energy to the weak viscosity and about three-quarters of its enstrophy, and the vorticity stays smooth. `ROBUST_ENSTRO` is the exception, losing more than twice as much energy. On the coarse grid (B), where the eddies are only a few cells across, the schemes separate: the runs lose between 21 % (`SADOURNY75_ENSTRO`) and 32 % (`ARAKAWA_LAMB81`) of their energy, and the Arakawa schemes and `ROBUST_ENSTRO` leave more grid-scale speckle than the two Sadourny schemes. So the choice matters most where [§3](#sec3) said it would: where \(q\) changes a lot from one cell to the next. These are single runs of an unstable flow, so differences of a few per cent between schemes may be chance, the same question the 100 km runs in [§6](#sec6) raise.
 
-Each cell, at the end of the run: change in energy / change in enstrophy (both as defined under the figure above) / speckle score, the share of the upper-layer vorticity variance left after subtracting its 3 × 3 local average (0 = smooth, larger = grid-scale noise). Version C is not run yet. All 28 gyre and jet runs come from two base configurations (`gyre-base`, `jet-base`) and two sweep files (`sweeps/gyre_sweep.yaml`, `sweeps/jet_sweep.yaml`) through the ACCESS Experiment Generator, run with Payu. 27 are bit-for-bit identical to a first set of hand-built runs; the 28th (version B, `ROBUST_ENSTRO`) differs by one rounding unit from day 1 because it ran on 4 processors instead of 1. The other schemes give identical answers on 1 and 4 processors, so `ROBUST_ENSTRO` appears not to be reproducible across processor layouts: worth checking with the MOM6 developers. <a class="b ok" href="#chk-37" id="b-37">✔ 4 · model run</a>
+Each cell, at the end of the run: change in energy / change in enstrophy (both as defined under the figure above) / speckle score, the share of the upper-layer vorticity variance left after subtracting its 3 × 3 local average (0 = smooth, larger = grid-scale noise). Version C is not run yet. All 28 gyre and jet runs come from two base configurations (branches `gyre` and `jet` of [mom6-coriolis-configs](https://github.com/chrisb13/mom6-coriolis-configs)) and two sweep files (`experiment-generator/gyre_schemes.yaml`, `experiment-generator/jet.yaml`) through the ACCESS Experiment Generator, run with Payu. 27 are bit-for-bit identical to a first set of hand-built runs; the 28th (version B, `ROBUST_ENSTRO`) differs by one rounding unit from day 1 because it ran on 4 processors instead of 1. The other schemes give identical answers on 1 and 4 processors, so `ROBUST_ENSTRO` appears not to be reproducible across processor layouts: worth checking with the MOM6 developers. <a class="b ok" href="#chk-37" id="b-37">✔ 4 · model run</a>
 {: .src }
 
 ### Does the fast solver change the answer?
@@ -586,7 +586,7 @@ No sentence goes on the final page without one of these behind it, and each badg
 
 ## Appendix A · What “run” means on this page { #appA }
 
-Wherever this draft says something was run, checked or measured, it means the following, and no more.
+Wherever this page says something was run, checked or measured, it means the following, and no more.
 
 - **Model runs (check 2b), 12 Nov 2026.** Claude Code (an AI assistant) working in Chris Bull's account on NCI Gadi, project tm70. The nine toy runs are branches of a local Payu configuration repository, generated by the ACCESS Experiment Generator (in the `payu/1.3.6_1` module) from one YAML file, `toy_all.yaml`, starting from commit `e176eb7`. Each branch changes only `CORIOLIS_SCHEME`. Payu ran each branch as a batch job on the `normalsr` queue (Sapphire Rapids nodes; the executable does not run on older Gadi CPUs). Executable: `mom6-solo` from the released module `access-om3/2026.05.004` (component access-mom6/2026.05.003, MOM6 commit d11a149), md5 `4785d157c76c30d8d01baf7d0f69d218` as recorded in Payu's manifest. All nine cases were also run with a stand-alone script (runs/run_mom6.pbs); the Payu runs are bit-for-bit identical to those ([Appendix B](#appB)).
 - **Source-text checks (2a) and the change alarm (3).** Re-run on Gadi on 12 Nov with Python 3.12.13 and NumPy 2.4.6 against a MOM6 checkout at d11a149. The numbers match those first produced on 11 Nov in a temporary cloud machine.
@@ -645,14 +645,14 @@ No errors and exit code 0 mean every theorem was accepted. The “depends on axi
 
 [`scripts/schemes_check.py`](scripts/schemes_check.py): conservation tests and stencil shares.
 
-??? note "Output of: python3 schemes_check.py (first lines; relative changes)"
+??? note "Output of: python schemes_check.py (first lines; relative changes)"
 
     ```
-    Traceback (most recent call last):
-      File "/g/data/tm70/cyb561/repos/claude/decodingmom6-coriolis/page/schemes_check.py", line 3, in <module>
-        from fsrc import run, RANGES
-      File "/g/data/xp65/public/apps/med_conda/envs/analysis3-26.10/lib/python3.12/site-packages/sitecustomize.py", line 72, in tracking_import
-        mod = _real_import(name, globals, locals, fromlist, level)
+    SADOURNY75_ENERGY {'energy': '-1.9e-17', 'enstrophy': '-1.5e-01', 'enstrophy_nondivergent': '-1.1e-01', 'uniform_q_matches_ENERGY': '0.0e+00', 'hand_copy_vs_source': '0.0e+00'}
+    SADOURNY75_ENSTRO {'energy': '5.4e-02', 'enstrophy': '0.0e+00', 'enstrophy_nondivergent': '2.9e-17', 'uniform_q_matches_ENERGY': '2.2e-16', 'hand_copy_vs_source': '0.0e+00'}
+    ARAKAWA_HSU90 {'energy': '-3.5e-17', 'enstrophy': '-5.1e-03', 'enstrophy_nondivergent': '0.0e+00', 'uniform_q_matches_ENERGY': '2.2e-16'}
+    ARAKAWA_LAMB81 {'energy': '0.0e+00', 'enstrophy': '6.1e-18', 'enstrophy_nondivergent': '-2.2e-17', 'uniform_q_matches_ENERGY': '2.2e-16'}
+    ...
     ```
 
 [`data/schemes.json`](data/schemes.json): the measured shares the figure is drawn from.

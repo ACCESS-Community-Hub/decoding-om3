@@ -49,9 +49,9 @@ def section():
     how = ("ANU-TUB, an idealised 0.25° Mercator sector configuration of MOM6 (160 × 800 points, 75 levels; clone at e413708, same grid spacing as the 25 km ACCESS-OM3), "
            "run with the released executable access-om3/2026.05.004, z* coordinate, on Gadi. One spin-up of five years from rest "
            "with ENSTRO, then three branches of three years each: ENSTRO; ENERGY (one <code>#override CORIOLIS_SCHEME</code> line); and ENSTRO "
-           "restarted from a temperature field with random noise of 10⁻⁶ °C added (<code>tub/perturb.py</code>, seed 17112026). "
+           "restarted from a temperature field with random noise of 10⁻⁶ °C added (<code>experiment-generator/scripts/perturb_restart.py</code> in <a href=\"https://github.com/chrisb13/mom6-coriolis-configs\">mom6-coriolis-configs</a>, seed 17112026). "
            "Kinetic energy is the yearly mean of MOM6's <code>KE</code> in <code>ocean.stats</code>, summed over the layers whose target "
-           "depth falls in each band. Numbers from <code>tub/bands_by_year.py</code>; drawn by <code>page/tub025.py</code>.")
+           "depth falls in each band. Numbers from <code>scripts/tub_bands_by_year.py</code>; drawn by <code>scripts/tub025.py</code>.")
     fig = (f'<div class="fig figsvg"><div class="mockbadge realbadge">Model output · ANU-TUB 0.25°, Gadi, 17–18 Nov</div>'
            f'{figure()}<p class="mockcap">ENERGY dots should be read against the shaded range: the nudged copy shows how far '
            f'two runs with the same scheme drift apart by chance. Only between 200 m and 1 km does ENERGY sit outside that '

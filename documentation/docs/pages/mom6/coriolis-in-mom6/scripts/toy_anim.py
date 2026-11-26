@@ -294,5 +294,5 @@ show(0);})();</script>"""
             '<div><b class="an-w av">Right</b> <span id="an-cap-R"></span></div></div></div>'
             f'<div class="an-row">{"".join(panels)}</div>'
             f'<script type="application/json" class="an-data">{data}</script>'
-            '<p class="src">Results in 10⁻⁷ m s⁻², q in 10⁻⁷ m⁻¹ s⁻¹, transports in m² s⁻¹. Where these six numbers come from is shown in the <a href="#toy-orders">tiny-ocean example</a> later in this section; there the results are also checked by hand against the compiled model. Drawn by <code>page/toy_anim.py</code>.</p>'
+            '<p class="src">Results in 10⁻⁷ m s⁻², q in 10⁻⁷ m⁻¹ s⁻¹, transports in m² s⁻¹. Where these six numbers come from is shown in the <a href="#toy-orders">tiny-ocean example</a> later in this section; there the results are also checked by hand against the compiled model. Drawn by <code>scripts/toy_anim.py</code>.</p>'
             + links + '</div>' + js)
