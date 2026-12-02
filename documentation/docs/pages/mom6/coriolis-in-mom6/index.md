@@ -601,20 +601,37 @@ So with realistic coastlines and sea floor the scheme does matter at 1/4°, unli
 
 ## 7 · Run list for Gadi { #sec7 }
 
+Every model run on this page is a branch made by the [ACCESS Experiment Generator](https://github.com/ACCESS-NRI/access-experiment-generator) from one sweep file in [mom6-coriolis-configs](https://github.com/chrisb13/mom6-coriolis-configs), and run with payu. Within a sweep, each branch differs from the first by one setting (the scheme, or for a nudged copy the restart). Each sweep file's header says what to set before running it and gives the exact `qsub` lines; [reproduce.md](reproduce.md) says which script reads which runs.
+
+### Run
+
+| Set | Section | Sweep file | Branches | Runs |
+|---|---|---|---|---|
+| Tiny ocean | [§3](#sec3) | [`toy_all.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/toy_all.yaml) | all nine `CORIOLIS_SCHEME` options, one 1 s step | 9 |
+| Gyre (L1) | [§4](#sec4) | [`gyre_schemes.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/gyre_schemes.yaml) | six schemes on a varying-\(f\) gyre; no rotation; uniform \(f\) | 8 |
+| Gyre, boundary-current checks | [§4](#sec4) | [`gyre_munk.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/gyre_munk.yaml), [`gyre_nodrag.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/gyre_nodrag.yaml) | run length, wind, grid, viscosity; no bottom drag | 4 + 2 |
+| Jet A, B (J-A, J-B) | [§5](#sec5) | [`jet.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/jet.yaml) | six schemes × version A (10 km) and B (40 km) | 12 |
+| Jet, fast solver (J-split, J-OM3) | [§5](#sec5) | [`jet.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/jet.yaml) | six schemes with `SPLIT = True`; ENSTRO with `SADOURNY` flipped; ENSTRO + clamp + split, as OM3 | 8 |
+| ANU-TUB 0.25° | [§6](#sec6) | [`anu_tub_spinup.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/anu_tub_spinup.yaml), then [`anu_tub_branches.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/anu_tub_branches.yaml) | 5-year spin-up; then ENSTRO, ENERGY, one nudged ENSTRO, 3 years each | 1 + 3 |
+| Tasman Sea 1/4° | [§6](#sec6-tasman) | [`tasman_ryf_4th.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/tasman_ryf_4th.yaml) | ENSTRO, ENERGY, two nudged ENSTRO (1910–1919); `ARAKAWA_LAMB81`, `WENOVI5TH_PV_ENSTRO` (1910–1913, running) | 6 |
+| Tasman Sea 1/10°, 1/20° | [§6](#sec6-tasman) | [`tasman_ryf_10th.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/tasman_ryf_10th.yaml), [`tasman_ryf_20th.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/tasman_ryf_20th.yaml) | ENSTRO, ENERGY, two nudged ENSTRO (1/10° to 1919, running; 1/20° 1910–1913) | 4 + 4 |
+| Global ACCESS-OM3 25 km | [§6](#sec6) | [`om3_25km_ryf.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/om3_25km_ryf.yaml) | ENERGY, two nudged ENSTRO, 1920–1924 (running); ENSTRO is the original run itself, after a one-month bit-for-bit check | 3 + 1 |
+
+The Tasman runs start from a 10-year ENSTRO spin-up at each grid spacing ([README-tasman.md](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/README-tasman.md)); every eddying set uses OM3's settings, clamp included ([§3](#what-access-om3-uses-today)).
+
+### Planned, not run
+
 | Set | Base case | What varies | Runs |
 |---|---|---|---|
-| L1 gyre | `double_gyre` | f = 0; uniform f; varying f × \{ENERGY, ENSTRO\} | 4 |
 | L2 vortex | new, one layer, wraps both ways | 6 schemes, `SPLIT = False` | 6 |
 | L3 wave | new, one layer, channel | \{ENERGY, ENSTRO, AL81\} × \{varying f, sloping floor\} | 6 |
-| J-A, J-B, J-C | new jet, one layer | 6 schemes × 3 versions, `SPLIT = False` | 18 |
-| J-split | jet, version A | \{ENERGY, ENSTRO\} × `SADOURNY` \{True, False\}, `SPLIT = True` | 4 |
-| J-bound | jet, version A | \{ENERGY, ENSTRO\} with `BOUND_CORIOLIS = True` | 2 |
-| J-OM3 | jet, A, B, C | ENSTRO + clamp + split, as OM3 | 3 |
+| J-C | jet, version C (layer thinning at a ridge) | 6 schemes, `SPLIT = False` | 6 |
+| J-bound | jet, version A | \{ENERGY, ENSTRO\} with `BOUND_CORIOLIS = True`, `SPLIT = False` | 2 |
 | P2 | `Phillips_2layer` | 6 schemes, `SPLIT = True` | 6 |
 
-49 small runs. Output for every run: `PV`, `RV`, `CAu`, `CAv`, `rvxu`, `rvxv`, `gKEu`, `gKEv`, `KE_Coradv`, `uh`, `vh`, `h`, and the energy in `ocean.stats`. Enstrophy is computed afterwards from `PV` and `h`.
+The small cases were designed to write `PV`, `RV`, `CAu`, `CAv`, `rvxu`, `rvxv`, `gKEu`, `gKEv`, `KE_Coradv`, `uh`, `vh`, `h`, and the energy in `ocean.stats`; enstrophy is computed afterwards from `PV` and `h`.
 
-Diagnostic names confirmed in the MOM6 source <a class="b ok" href="#chk-39" id="b-39">✔ 3 · pinned source</a>. The vortex, wave and jet cases are new and still need starting states and settings designed and tested <a class="b ph" href="#chk-40" id="b-40">◻ 4 · model run</a>.
+Diagnostic names confirmed in the MOM6 source <a class="b ok" href="#chk-39" id="b-39">✔ 3 · pinned source</a>. The vortex, wave and jet version C cases are new and still need starting states and settings designed and tested <a class="b ph" href="#chk-40" id="b-40">◻ 4 · model run</a>.
 {: .src }
 
 ## 8 · Guiding principles: every claim gets its own check { #sec8 }
@@ -1072,7 +1089,7 @@ Each badge on this page links here. Use your browser's back button, or the arrow
 <div class="chk" id="chk-30" markdown>
 <a class="b ph" href="#b-30">◻ 4 · model run ↩</a> <span class="src">in Rung 2 · A vortex that should sit still</span>
 
-<b>Not run.</b> Six MOM6 runs, set L2 in §6. The case does not exist yet and must be built.
+<b>Not run.</b> Six MOM6 runs, set L2 in §7. The case does not exist yet and must be built.
 </div>
 
 <div class="chk" id="chk-31" markdown>
@@ -1090,7 +1107,7 @@ Each badge on this page links here. Use your browser's back button, or the arrow
 <div class="chk" id="chk-33" markdown>
 <a class="b ph" href="#b-33">◻ 4 · model run ↩</a> <span class="src">in Rung 3 · A slow planetary wave</span>
 
-<b>Not run.</b> Six MOM6 runs, set L3 in §6. The case does not exist yet and must be built.
+<b>Not run.</b> Six MOM6 runs, set L3 in §7. The case does not exist yet and must be built.
 </div>
 
 <div class="chk" id="chk-34" markdown>
@@ -1102,7 +1119,7 @@ Each badge on this page links here. Use your browser's back button, or the arrow
 <div class="chk" id="chk-35" markdown>
 <a class="b ok" href="#b-35">✔ 4 · model run ↩</a> <span class="src">in 5 · The main experiment: a jet that breaks into eddies</span>
 
-<b>Partly run.</b> Versions A (10 km) and B (40 km), six schemes each, 400 days, 13 Nov. Version C (layer thinning at a ridge) is not built yet. (Plan: sets J-A, J-B and J-C in §6.) The case does not exist yet and must be built.
+<b>Partly run.</b> Versions A (10 km) and B (40 km), six schemes each, 400 days, 13 Nov. Version C (layer thinning at a ridge) is not built yet. (Sets J-A, J-B and J-C in §7.) The case does not exist yet and must be built.
 </div>
 
 <div class="chk" id="chk-36" markdown>
@@ -1120,7 +1137,7 @@ Each badge on this page links here. Use your browser's back button, or the arrow
 <div class="chk" id="chk-38" markdown>
 <a class="b ok" href="#b-38">✔ 4 · model run ↩</a> <span class="src">in Does the fast solver change the answer?</span>
 
-<b>Run.</b> Eight MOM6 runs with SPLIT = True, 13 Nov: the six schemes, SADOURNY flipped, and BOUND_CORIOLIS on (the OM3 combination). Set J-split in §6.
+<b>Run.</b> Eight MOM6 runs with SPLIT = True, 13 Nov: the six schemes, SADOURNY flipped, and BOUND_CORIOLIS on (the OM3 combination). Set J-split in §7.
 </div>
 
 <div class="chk" id="chk-39" markdown>
@@ -1132,7 +1149,7 @@ Each badge on this page links here. Use your browser's back button, or the arrow
 <div class="chk" id="chk-40" markdown>
 <a class="b ph" href="#b-40">◻ 4 · model run ↩</a> <span class="src">in 7 · Run list for Gadi</span>
 
-<b>Not done.</b> The vortex, wave and jet cases need starting states and settings designed, then test runs.
+<b>Not done.</b> The vortex, wave and jet version C cases need starting states and settings designed, then test runs.
 </div>
 
 <div class="chk" id="chk-41" markdown>
