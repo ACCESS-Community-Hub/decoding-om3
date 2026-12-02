@@ -31,6 +31,13 @@
   },
   {
    "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 866,
+   "end": 871,
+   "what": "Arakawa & Lamb extra CAu terms (added before the clamp)",
+   "sha256": "603ba11b678b987cba3cc413d459e741a696c1378928a782defabb5743203f3e"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
    "start": 884,
    "end": 896,
    "what": "BOUND_CORIOLIS clamp on CAu",
@@ -49,6 +56,20 @@
    "end": 947,
    "what": "SADOURNY75_ENSTRO CAv stencil",
    "sha256": "63027bd8acfa7088e8a5d0b3e0d390d7f3a1c4faa50c0819877f648195e458c2"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 1126,
+   "end": 1139,
+   "what": "BOUND_CORIOLIS clamp on CAv",
+   "sha256": "aed6c786ec6b549e939e5dde2bce4d8cfe56ac126a532e058da3329e0b35c0a8"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 2006,
+   "end": 2018,
+   "what": "BOUND_CORIOLIS parameter: help text, default False, schemes that switch it off",
+   "sha256": "da4d9d3147ee1e2d855a69770a88ac8f8a8bc644c545b22c0ebd5dead17c9631"
   },
   {
    "file": "src/core/MOM_barotropic.F90",

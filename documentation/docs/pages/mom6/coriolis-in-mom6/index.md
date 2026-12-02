@@ -212,6 +212,14 @@ So every resolution uses average-then-multiply. But that is not the whole story.
     MOM_CoriolisAdv.F90, [lines 884–895](https://github.com/ACCESS-NRI/MOM6/blob/d11a149ccba676d524312328f7eb62560a156dc3/src/core/MOM_CoriolisAdv.F90#L884-L895)
     {: .src }
 
+    **The clamp is not part of the scheme, and it is not MOM6's default.** Three facts from the source matter for everything that follows:
+
+    * **It is off unless switched on.** `BOUND_CORIOLIS` defaults to `False`; ACCESS-OM3 switches it on at every resolution (table above). So what OM3 runs is not "the enstrophy scheme" but *enstrophy scheme + clamp*.
+    * **It acts on whichever scheme is chosen.** The clamp runs after the scheme's answer is complete, for \(u\) and for \(v\) ([lines 1126–1139](https://github.com/ACCESS-NRI/MOM6/blob/d11a149ccba676d524312328f7eb62560a156dc3/src/core/MOM_CoriolisAdv.F90#L1126-L1139)), whatever `CORIOLIS_SCHEME` is: the energy scheme, the Arakawa schemes (after their extra terms, [lines 866–871](https://github.com/ACCESS-NRI/MOM6/blob/d11a149ccba676d524312328f7eb62560a156dc3/src/core/MOM_CoriolisAdv.F90#L866-L871)) and the WENO schemes alike. The only exceptions are `ROBUST_ENSTRO`, which turns it off, and the energy scheme when `CORIOLIS_EN_DIS` is also on ([lines 2006–2018](https://github.com/ACCESS-NRI/MOM6/blob/d11a149ccba676d524312328f7eb62560a156dc3/src/core/MOM_CoriolisAdv.F90#L2006-L2018)).
+    * **It only has work to do because of how MOM6 moves layer thickness.** MOM6's own help text for the switch says it "would have no effect on the SADOURNY Coriolis scheme if it were possible to use centered difference thickness fluxes" ([same lines](https://github.com/ACCESS-NRI/MOM6/blob/d11a149ccba676d524312328f7eb62560a156dc3/src/core/MOM_CoriolisAdv.F90#L2006-L2018)). MOM6 moves thickness with an upwind-biased (PPM) scheme instead, so the transports that enter the Coriolis term are not simple averages of the neighbouring thicknesses times velocity, and the scheme's answer can overshoot the simple estimates.
+
+    What this means for the tests on this page: every comparison in an OM3-like set-up (the jet runs marked "as OM3", ANU-TUB, the Tasman Sea, the global 25 km run) changes `CORIOLIS_SCHEME` only and keeps the clamp on. They answer "what if OM3 used another scheme, clamp and all?", not "how does OM3 compare with MOM6 out of the box?" (energy scheme, no clamp). For the other schemes, the clamp may also cut off part of what makes them different. How often the clamp actually acts in a realistic ocean has not been measured here.
+
 3. **The fast solver** ([`SPLIT = True`](https://github.com/ACCESS-NRI/access-om3-configs/blob/20e47a756ac4e33d065b92c4171b713595615261/docs/MOM_parameter_doc.all#L4)). MOM6 steps the depth-averaged flow separately, with many small steps, because surface waves are fast. That solver computes its own Coriolis force for the depth-averaged flow, using multiply-then-average by default ([`SADOURNY = True`](https://github.com/ACCESS-NRI/access-om3-configs/blob/20e47a756ac4e33d065b92c4171b713595615261/docs/MOM_parameter_doc.all#L1662)) and a simplified \(q\) ([`LINEARIZED_BT_CORIOLIS = True`](https://github.com/ACCESS-NRI/access-om3-configs/blob/20e47a756ac4e33d065b92c4171b713595615261/docs/MOM_parameter_doc.all#L1706)). This solver only exists with split-explicit time stepping, MOM6's default, which ACCESS-OM3 keeps: its `MOM_input` does not set `SPLIT`, and the links here go to the parameter record of release-MC_25km_jra_iaf at 20e47a7.
     
     ```
@@ -567,7 +575,7 @@ So over the whole basin the scheme makes no difference larger than chance; what 
 
 ANU-TUB left one question open: does the difference stay small in an ocean with real coastlines and a real sea floor? The Tasman Sea, between Australia and New Zealand, is a good place to look. The East Australian Current runs down its western side, separates from the coast and sheds eddies, and the sea floor has steep slopes and ridges. It is also small enough to run at three grid spacings: 1/4°, 1/10° and 1/20° (about 25, 10 and 5 km).
 
-The model is ACCESS-OM3 cut down to the region (145–180°E, 48–25°S), with the same physics settings as the global 25 km (for 1/4°) and 8 km (for 1/10° and 1/20°) configurations. At its open edges the model is fed currents, temperature and salinity from a higher-resolution global model (ACCESS-OM2-01), and the weather is the same repeating year every year. Each grid spacing was first spun up for 10 years with ENSTRO. Then, from that state, four copies were run from 1910 (for the years in the table): ENSTRO continued unchanged, ENERGY, and two nudged copies of ENSTRO (the yardstick for chance, made as described in the box above).
+The model is ACCESS-OM3 cut down to the region (145–180°E, 48–25°S), with the same physics settings as the global 25 km (for 1/4°) and 8 km (for 1/10° and 1/20°) configurations. At its open edges the model is fed currents, temperature and salinity from a higher-resolution global model (ACCESS-OM2-01), and the weather is the same repeating year every year. Each grid spacing was first spun up for 10 years with ENSTRO. Then, from that state, four copies were run from 1910 (for the years in the table): ENSTRO continued unchanged, ENERGY (only `CORIOLIS_SCHEME` changed: OM3's clamp, `BOUND_CORIOLIS`, stays on, see [§3](#sec3)), and two nudged copies of ENSTRO (the yardstick for chance, made as described in the box above).
 
 The answer depends on the grid spacing (figure). Each year's whole-sea kinetic energy is compared with ENSTRO's in the same year; the table gives the range over the years:
 
@@ -798,9 +806,12 @@ No errors and exit code 0 mean every theorem was accepted. The “depends on axi
     ok      src/core/MOM_CoriolisAdv.F90:525-532  definition of q (abs_vort / h_q)
     ok      src/core/MOM_CoriolisAdv.F90:709-714  SADOURNY75_ENERGY CAu stencil
     ok      src/core/MOM_CoriolisAdv.F90:716-720  SADOURNY75_ENSTRO CAu stencil
+    ok      src/core/MOM_CoriolisAdv.F90:866-871  Arakawa & Lamb extra CAu terms (added before the clamp)
     ok      src/core/MOM_CoriolisAdv.F90:884-896  BOUND_CORIOLIS clamp on CAu
     ok      src/core/MOM_CoriolisAdv.F90:936-941  SADOURNY75_ENERGY CAv stencil
     ok      src/core/MOM_CoriolisAdv.F90:943-947  SADOURNY75_ENSTRO CAv stencil
+    ok      src/core/MOM_CoriolisAdv.F90:1126-1139  BOUND_CORIOLIS clamp on CAv
+    ok      src/core/MOM_CoriolisAdv.F90:2006-2018  BOUND_CORIOLIS parameter: help text, default False, schemes that switch it off
     ok      src/core/MOM_barotropic.F90:3050-3063  barotropic Sadourny Coriolis stencil
     ok      src/core/MOM_barotropic.F90:5766-5771  SADOURNY parameter and default
     exit code 0
