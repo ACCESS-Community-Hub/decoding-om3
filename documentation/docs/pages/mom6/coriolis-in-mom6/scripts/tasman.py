@@ -104,3 +104,73 @@ def section():
           f'the domain (area-weighted) of the difference in daily-mean sea surface height, every fifth day. Numbers from '
           f'<code>scripts/tasman_compare.py</code>; drawn by <code>scripts/tasman.py</code>.</p></details></div>')
     return f1 + "\n" + f2
+
+
+def numbers(J=None):
+    """The numbers the §6 Tasman text quotes, all from ../data/tasman/<res>.json."""
+    J = J or load()
+    out = {}
+    for r, lab in RES:
+        if r not in J:
+            continue
+        d = J[r]; P = pct(d, "En"); E = pct(d, "eke")
+        S = d["rms_ssh"]; t = np.array(S["day"])
+        e = np.array(S["energy-enstro"])
+        ref = float(np.median(e[t >= t[-1] - 365]))                      # energy-enstro level over the last year
+        nz = np.mean([S[k] for k in ("noise1-enstro", "noise2-enstro", "noise1-noise2")], 0)
+        half = t[np.argmax(nz >= 0.5 * ref)] if (nz >= 0.5 * ref).any() else float("nan")
+        out[r] = dict(lab=lab, years=d["years"],
+                      en_energy=(min(P["energy"]), max(P["energy"])),
+                      en_noise=(min(P["noise1"] + P["noise2"]), max(P["noise1"] + P["noise2"])),
+                      eke_energy=(min(E["energy"]), max(E["energy"])),
+                      eke_noise=(min(E["noise1"] + E["noise2"]), max(E["noise1"] + E["noise2"])),
+                      days_to_half=float(half), ssh_ref_cm=ref)
+    return out
+
+
+def markdown():
+    """The §6 Tasman subsection as it appears in index.md (python tasman.py --markdown)."""
+    N = numbers()
+    r = lambda a: f"{a[0]:+.1f} to {a[1]:+.1f} %"
+    yrs = sorted({y for v in N.values() for y in v["years"]})
+    span = f"{yrs[0]}–{yrs[-1]}"
+    def when(days):
+        return f"about {days/365:.1f} years" if days > 300 else f"about {days/30.4:.0f} months"
+    q, t, w = N.get("4th"), N.get("10th"), N.get("20th")
+    rows = "\n".join(f"| {v['lab']} | {r(v['en_energy'])} | {r(v['en_noise'])} | {when(v['days_to_half'])} |"
+                     for v in N.values())
+    return f"""### A realistic sea at three grid spacings: the Tasman Sea {{ #sec6-tasman }}
+
+ANU-TUB left one question open: does the difference stay small in an ocean with real coastlines and a real sea floor? The Tasman Sea, between Australia and New Zealand, is a good place to look. The East Australian Current runs down its western side, separates from the coast and sheds eddies, and the sea floor has steep slopes and ridges. It is also small enough to run at three grid spacings: 1/4°, 1/10° and 1/20° (about 25, 10 and 5 km).
+
+The model is ACCESS-OM3 cut down to the region (145–180°E, 48–25°S), with the same physics settings as the global 25 km (for 1/4°) and 8 km (for 1/10° and 1/20°) configurations. At its open edges the model is fed currents, temperature and salinity from a higher-resolution global model (ACCESS-OM2-01), and the weather is the same repeating year every year. Each grid spacing was first spun up for 10 years with ENSTRO. Then, from that state, four copies were run for the years {span}: ENSTRO continued unchanged, ENERGY, and two nudged copies of ENSTRO (the yardstick for chance, made as described in the box above).
+
+The answer depends on the grid spacing (figure). Each row compares one year's whole-sea kinetic energy with ENSTRO's in the same year:
+
+| Grid | ENERGY, change from ENSTRO | Nudged copies, change from ENSTRO | Time for the nudge to grow to half its full size |
+|---|---|---|---|
+{rows}
+
+At 1/4°, ENERGY has less kinetic energy than ENSTRO in every year, by more than the nudged copies ever differ: a real effect of the scheme. At 1/10° ENERGY is lower {'in every year' if t and t['en_energy'][1] < 0 else 'in most years'}, but by no more than the nudged copies move by chance. At 1/20° it is inside the range of chance.
+
+--8<-- "assets/coriolis-in-mom6/18_sec6_model-output-tasman-ke-by-res.html"
+
+How fast the nudge grows matters for reading this (second figure). At 1/4° the nudged copies stay close to ENSTRO for {when(q['days_to_half']) if q else '?'}, so in the first years they understate chance; the 1/4° and 1/10° runs are being extended to 1919 to check the result once the copies have fully drifted apart. At 1/20° the nudge reaches half its full size within {when(w['days_to_half']) if w else '?'}.
+
+--8<-- "assets/coriolis-in-mom6/19_sec6_model-output-tasman-divergence.html"
+
+So with realistic coastlines and sea floor the scheme does matter at 1/4°, unlike in ANU-TUB at the same grid spacing, and the effect fades as the grid gets finer and the eddies are better resolved.
+
+!!! note "Cautions"
+
+    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (a global 25 km test is under way). Two nudged copies give only a rough yardstick. These are four years per run; the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
+"""
+
+
+if __name__ == "__main__":
+    import sys
+    if "--markdown" in sys.argv:
+        print(markdown())
+    else:
+        for k, v in numbers().items():
+            print(k, v)

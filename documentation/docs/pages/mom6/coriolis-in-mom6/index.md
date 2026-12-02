@@ -563,6 +563,34 @@ So over the whole basin the scheme makes no difference larger than chance; what 
 
     ANU-TUB is a simplified basin, not ACCESS-OM3; a 25 km ACCESS-OM3 test would settle the resolution question directly. There is only one nudged copy, so the yardstick is rough; two or three more would show whether the 200 m–1 km gap is real. The spin-up was short: kinetic energy was still rising when the branches started, so the deep ocean is far from settled. And these runs say nothing about which scheme is closer to the real ocean.
 
+### A realistic sea at three grid spacings: the Tasman Sea { #sec6-tasman }
+
+ANU-TUB left one question open: does the difference stay small in an ocean with real coastlines and a real sea floor? The Tasman Sea, between Australia and New Zealand, is a good place to look. The East Australian Current runs down its western side, separates from the coast and sheds eddies, and the sea floor has steep slopes and ridges. It is also small enough to run at three grid spacings: 1/4°, 1/10° and 1/20° (about 25, 10 and 5 km).
+
+The model is ACCESS-OM3 cut down to the region (145–180°E, 48–25°S), with the same physics settings as the global 25 km (for 1/4°) and 8 km (for 1/10° and 1/20°) configurations. At its open edges the model is fed currents, temperature and salinity from a higher-resolution global model (ACCESS-OM2-01), and the weather is the same repeating year every year. Each grid spacing was first spun up for 10 years with ENSTRO. Then, from that state, four copies were run for the years 1910–1913: ENSTRO continued unchanged, ENERGY, and two nudged copies of ENSTRO (the yardstick for chance, made as described in the box above).
+
+The answer depends on the grid spacing (figure). Each row compares one year's whole-sea kinetic energy with ENSTRO's in the same year:
+
+| Grid | ENERGY, change from ENSTRO | Nudged copies, change from ENSTRO | Time for the nudge to grow to half its full size |
+|---|---|---|---|
+| 1/4° | -8.3 to -4.6 % | -1.4 to +3.9 % | about 2.7 years |
+| 1/10° | -4.1 to -1.0 % | -1.9 to +2.8 % | about 8 months |
+| 1/20° | -1.8 to +2.3 % | -3.1 to +5.9 % | about 4 months |
+
+At 1/4°, ENERGY has less kinetic energy than ENSTRO in every year, by more than the nudged copies ever differ: a real effect of the scheme. At 1/10° ENERGY is lower in every year, but by no more than the nudged copies move by chance. At 1/20° it is inside the range of chance.
+
+--8<-- "assets/coriolis-in-mom6/18_sec6_model-output-tasman-ke-by-res.html"
+
+How fast the nudge grows matters for reading this (second figure). At 1/4° the nudged copies stay close to ENSTRO for about 2.7 years, so in the first years they understate chance; the 1/4° and 1/10° runs are being extended to 1919 to check the result once the copies have fully drifted apart. At 1/20° the nudge reaches half its full size within about 4 months.
+
+--8<-- "assets/coriolis-in-mom6/19_sec6_model-output-tasman-divergence.html"
+
+So with realistic coastlines and sea floor the scheme does matter at 1/4°, unlike in ANU-TUB at the same grid spacing, and the effect fades as the grid gets finer and the eddies are better resolved.
+
+!!! note "Cautions"
+
+    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (a global 25 km test is under way). Two nudged copies give only a rough yardstick. These are four years per run; the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
+
 ## 7 · Run list for Gadi { #sec7 }
 
 | Set | Base case | What varies | Runs |

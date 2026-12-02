@@ -63,6 +63,7 @@ python tub_compare.py          # writes ../data/tub_compare.json
 python tub_bands_by_year.py    # writes ../data/tub025.json
 export CORIOLIS_TASMAN_ARCHIVE=/scratch/$PROJECT/$USER/access-om3/archive   # where the Tasman runs are (payu's default for ACCESS-OM3)
 python tasman_compare.py       # writes ../data/tasman/{4th,10th,20th}.json; streams daily surface fields (1/20°: ~30 min)
+python tasman.py --markdown    # prints the §6 Tasman subsection with its numbers filled in from data/tasman (paste over the one in index.md)
 python redraw.py --out ../redrawn          # redraws every figure and compares it with the published copy
 ```
 
