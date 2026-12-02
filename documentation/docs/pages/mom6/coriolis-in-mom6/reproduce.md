@@ -43,13 +43,13 @@ Each model-output figure comes from one sweep in mom6-coriolis-configs (`experim
 | §3 tiny ocean | 03, 04, 05, 07 | `toy_all.yaml` (1 step, `NRUNS=1`) | `coriolis_toy9-toy-<scheme>-*` | `check_toy.py` (check 2b, prints and `--json`) | `toy_anim.py`, `toy_section.py`, `real.py` (`toy_panels`), `figures.py` |
 | §4 gyre | 09, 10 | `gyre_schemes.yaml`; Munk checks `gyre_nodrag.yaml`, `gyre_munk.yaml` | `coriolis_gyre3-gyre-*`, `coriolis_gyre_nodrag-*`, `coriolis_gyre_munk-*` | `munk_check.py` (where the boundary current reverses, quoted in §4) | `real.py` (`gyre`, `vort`) |
 | §5 jet | 13, 14, 15 | `jet.yaml` | `coriolis_jet-jet{A,B,S}-*` | read directly | `real.py` (`jet`, `ee`, `split`) |
-| §6 ACCESS-OM3 100 km | 16 | `om3_100km.yaml` (`NRUNS=2`, 2 years) | `om3_100km-om3-{energy,enstro,ah90}` | `om3_100km.py` → `data/om3_100km/*.json` | `global100.py` |
+| §6 Tasman Sea 1/4°, 1/10°, 1/20° | 18, 19 | `tasman_ryf_<res>.yaml` after the spin-up and noise restarts described in `experiment-generator/README-tasman.md` (config branches `tasman-ryf-<res>`) | `tasman_ryf_<res>-{enstro,energy,noise1,noise2}` | `tasman_compare.py` → `data/tasman/<res>.json` | `tasman.py` |
 | §6 ANU-TUB 0.25° | 17 | `anu_tub_spinup.yaml` (5 years), then `perturb_restart.py`, then `anu_tub_branches.yaml` (3 years each) | `tub-enstro`, `tub-energy`, `tub-enstro-pert` | `tub_compare.py` → `data/tub_compare.json`; `tub_bands_by_year.py` → `data/tub025.json` | `tub025.py` |
 
 Figures 02, 06 and 08, 11, 12 need no model output. Figure 02 is an analytical calculation (`mockups.py`) and figure 06 is the corner diagram (`corner.py`). Figures 08, 11 and 12 are mock-ups of figures still to come (`mockups.py`). Figure 01 is the C-grid diagram (`figures.py`).
 
 The MOM6-only cases (toy, gyre, jet) use `mom6-solo` from `access-om3/2026.05.004` (MOM6 `d11a149`) on the `normalsr` queue.
-The 100 km and ANU-TUB sweeps start from the upstream configurations at a fixed commit and change only the Coriolis
+The ANU-TUB sweeps start from the upstream configuration at a fixed commit and change only the Coriolis
 settings, plus the run bookkeeping.
 
 ### Pointing the scripts at the runs
@@ -59,13 +59,14 @@ export CORIOLIS_ARCHIVE=/scratch/$PROJECT/$USER/mom6/archive   # payu's default;
 export CORIOLIS_TOY_INPUT=/scratch/$PROJECT/$USER/mom6/input/coriolis-toy   # h_ic.nc, topog.nc from the toy branch's input/make_inputs.py
 export HDF5_USE_FILE_LOCKING=FALSE
 cd scripts
-python om3_100km.py            # writes ../data/om3_100km/{ke,summary,depth}.json (and a quick-look maps.png)
 python tub_compare.py          # writes ../data/tub_compare.json
 python tub_bands_by_year.py    # writes ../data/tub025.json
+export CORIOLIS_TASMAN_ARCHIVE=/scratch/$PROJECT/$USER/access-om3/archive   # where the Tasman runs are (payu's default for ACCESS-OM3)
+python tasman_compare.py       # writes ../data/tasman/{4th,10th,20th}.json; streams daily surface fields (1/20°: ~30 min)
 python redraw.py --out ../redrawn          # redraws every figure and compares it with the published copy
 ```
 
-The 100 km and ANU-TUB runs set payu's `experiment:` name, so their archive folders have no hash suffix. The
+The ANU-TUB and Tasman runs set payu's `experiment:` name, so their archive folders have no hash suffix. The
 Experiment Generator runs (toy, gyre, jet) are found as `<repository_directory>-<branch>-<hash>`.
 
 On NCI the analysis was run with the `analysis3` environment (`/g/data/xp65`), which has `netCDF4`, `xarray`,
@@ -74,7 +75,7 @@ On NCI the analysis was run with the `analysis3` environment (`/g/data/xp65`), w
 ### Redrawing a figure
 
 `scripts/redraw.py [FIGURE_ID ...]` calls the code that drew each figure and writes the result to `--out`. Then it compares
-that with the published file in `assets/coriolis-in-mom6/`, byte for byte. When this folder was set up, all 17 figures
+that with the published file in `assets/coriolis-in-mom6/`, byte for byte. When this folder was set up, all 17 figures then on the page (figure 16, the 100 km runs, has since been removed)
 redrew identically from the runs, and the analysis scripts above rewrote every file in `data/` identically.
 
 To change a figure, edit its drawing script, redraw it, check the result, and copy the redrawn file over the published one.

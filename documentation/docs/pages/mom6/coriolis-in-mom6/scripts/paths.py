@@ -4,6 +4,9 @@ ARCHIVE  payu archive with the runs made from the mom6-coriolis-configs sweeps (
          Set CORIOLIS_ARCHIVE, or it defaults to payu's default laboratory, /scratch/$PROJECT/$USER/mom6/archive.
 TOY_INPUT  the toy's input folder (h_ic.nc, topog.nc), made by input/make_inputs.py on the toy-8x8 branch.
          Set CORIOLIS_TOY_INPUT, or it defaults to <laboratory>/input/coriolis-toy.
+TASMAN_ARCHIVE  payu archive with the Tasman Sea RYF runs (experiment-generator/README-tasman.md in the configs repo).
+         Set CORIOLIS_TASMAN_ARCHIVE, or it defaults to payu's default laboratory for ACCESS-OM3,
+         /scratch/$PROJECT/$USER/access-om3/archive.
 DATA     ../data, the small files the page's figures are drawn from.
 """
 import os
@@ -13,6 +16,8 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "data"
 ARCHIVE = Path(os.environ.get("CORIOLIS_ARCHIVE") or
                f"/scratch/{os.environ.get('PROJECT', 'PROJECT')}/{os.environ.get('USER', 'USER')}/mom6/archive")
+TASMAN_ARCHIVE = Path(os.environ.get("CORIOLIS_TASMAN_ARCHIVE") or
+                      f"/scratch/{os.environ.get('PROJECT', 'PROJECT')}/{os.environ.get('USER', 'USER')}/access-om3/archive")
 TOY_INPUT = Path(os.environ.get("CORIOLIS_TOY_INPUT") or ARCHIVE.parent / "input/coriolis-toy")
 
 # toy sweep (experiment-generator/toy_all.yaml): CORIOLIS_SCHEME value -> branch name

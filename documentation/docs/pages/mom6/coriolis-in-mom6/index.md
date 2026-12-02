@@ -20,7 +20,7 @@ How MOM6 turns the Coriolis force, together with the flow's own spin, into arith
     2. **Check today's set-up** ([§3](#sec3)). What ACCESS-OM3 actually uses, read from its configuration files.
     3. **Confirm in the real model** (later in [§3](#sec3)). A tiny 8 × 8 ocean, run for one step with the released ACCESS-OM3 executable, where every number can be worked by hand. This shows the formulas on the page are what the compiled code computes.
     4. **Test in idealised oceans** ([§4](#sec4)–5). Small experiments, first with known answers, then a turbulent jet, run once per scheme to see whether the choice matters and where.
-    5. **Scale up** ([§6](#sec6)). The same choice in the full 100 km ACCESS-OM3, to see whether it matters for a realistic ocean, then in an idealised 0.25° basin where eddies form.
+    5. **Scale up** ([§6](#sec6)). The same choice in oceans with eddies: first an idealised 0.25° basin, then realistic ACCESS-OM3 configurations, to see whether it matters once the model has been spun up.
     
     **Going deeper.** Each badge links to how that claim was checked ([Appendix D](#checks)). [§7](#sec7) lists the runs, [§8](#sec8) every check in one table, [Appendix A](#appA) what “run” means here, and [Appendix B](#appB) the scripts and their output.
     
@@ -497,7 +497,7 @@ An eastward jet in a channel that wraps around, given a small kick, with no fric
 | ROBUST_ENSTRO | -12.28 % / -65.1 % / 0.11 | -24.71 % / -61.3 % / 0.20 | – |
 | What OM3 uses (ENSTRO + clamp + fast solver) | – | – | – |
 
-**What to notice.** On the fine grid (A) the schemes hardly differ. Every run loses about 5 % of its energy to the weak viscosity and about three-quarters of its enstrophy, and the vorticity stays smooth. `ROBUST_ENSTRO` is the exception, losing more than twice as much energy. On the coarse grid (B), where the eddies are only a few cells across, the schemes separate: the runs lose between 21 % (`SADOURNY75_ENSTRO`) and 32 % (`ARAKAWA_LAMB81`) of their energy, and the Arakawa schemes and `ROBUST_ENSTRO` leave more grid-scale speckle than the two Sadourny schemes. So the choice matters most where [§3](#sec3) said it would: where \(q\) changes a lot from one cell to the next. These are single runs of an unstable flow, so differences of a few per cent between schemes may be chance, the same question the 100 km runs in [§6](#sec6) raise.
+**What to notice.** On the fine grid (A) the schemes hardly differ. Every run loses about 5 % of its energy to the weak viscosity and about three-quarters of its enstrophy, and the vorticity stays smooth. `ROBUST_ENSTRO` is the exception, losing more than twice as much energy. On the coarse grid (B), where the eddies are only a few cells across, the schemes separate: the runs lose between 21 % (`SADOURNY75_ENSTRO`) and 32 % (`ARAKAWA_LAMB81`) of their energy, and the Arakawa schemes and `ROBUST_ENSTRO` leave more grid-scale speckle than the two Sadourny schemes. So the choice matters most where [§3](#sec3) said it would: where \(q\) changes a lot from one cell to the next. These are single runs of an unstable flow, so differences of a few per cent between schemes may be chance; [§6](#sec6) shows how to measure chance with nudged copies.
 
 Each cell, at the end of the run: change in energy / change in enstrophy (both as defined under the figure above) / speckle score, the share of the upper-layer vorticity variance left after subtracting its 3 × 3 local average (0 = smooth, larger = grid-scale noise). Version C is not run yet. All 28 gyre and jet runs come from two base configurations (branches `gyre` and `jet` of [mom6-coriolis-configs](https://github.com/chrisb13/mom6-coriolis-configs)) and two sweep files (`experiment-generator/gyre_schemes.yaml`, `experiment-generator/jet.yaml`) through the ACCESS Experiment Generator, run with Payu. 27 are bit-for-bit identical to a first set of hand-built runs; the 28th (version B, `ROBUST_ENSTRO`) differs by one rounding unit from day 1 because it ran on 4 processors instead of 1. The other schemes give identical answers on 1 and 4 processors, so `ROBUST_ENSTRO` appears not to be reproducible across processor layouts: worth checking with the MOM6 developers. <a class="b ok" href="#chk-37" id="b-37">✔ 4 · model run</a>
 {: .src }
@@ -510,33 +510,46 @@ Repeat version A with the fast solver on. If changing the scheme now makes littl
 
 <a class="b ok" href="#chk-38" id="b-38">✔ 4 · model run</a>
 
-## 6 · The planet: ACCESS-OM3 at 100 km { #sec6 }
+## 6 · Scaling up: oceans with eddies { #sec6 }
 
 The tiny ocean showed that the two methods give different numbers at a single point. The question that matters for ACCESS-OM3 is whether that difference adds up to anything in a realistic ocean.
 
-To find out, start from the 100 km ACCESS-OM3 configuration, which averages first (`SADOURNY75_ENSTRO`). Make two copies that differ from it in one line only: one multiplies first (`SADOURNY75_ENERGY`, MOM6's own default), the other uses `ARAKAWA_HSU90`. Run all three for two years from rest, under the same repeating year of weather.
+Two things make this harder to test than it sounds. Most of the ocean's kinetic energy is in eddies, so the model has to be fine enough to form them. And the model has to be run long enough to settle (spun up) before the copies split off; otherwise a difference between schemes could just be the two copies drifting towards the same state at different speeds. The tests below branch off from a spun-up run (for ANU-TUB a short one; see its cautions) and use the same yardstick for chance in each.
 
-At the sea surface, the three oceans look almost the same. In most regions the surface currents differ by about 1 %. The exceptions are the Brazil–Malvinas Confluence and the Gulf of Alaska, where currents are about 8 % slower with the other two schemes.
+### An idealised basin: ANU-TUB at 0.25° { #sec6-tub }
 
-Below the surface the picture changes. The ocean's total kinetic energy is about 8 % lower with ENERGY or AH90 than with ENSTRO (panel a). The gap opens in the first few months and then stays. Most of it is deep: between 1 and 3 km down the flow carries about 30 % less kinetic energy, while the top 200 m changes by only 3 % (panel b).
-
---8<-- "assets/coriolis-in-mom6/16_sec6_model-output-access-om3-100-km.html"
-
-Notice which runs agree. ENERGY and AH90 both keep energy exactly, and they match each other at every depth. ENSTRO, the scheme ACCESS-OM3 uses, is the odd one out. That would fit ENSTRO adding energy at the grid scale, but these runs alone cannot show it.
-
-This also fits the key point of [§3](#sec3): the schemes differ only where \(q\) changes from corner to corner. In the deep ocean \(q\) is set largely by the water depth, so over steep slopes it changes sharply between neighbouring corners. We have not yet checked that this is the cause.
-
-!!! note "Two cautions"
-
-    Two years is short: the deep ocean has barely begun to respond, and one run of each scheme cannot separate the scheme's effect from the model's own variability. And more energy is not the same as a better or worse ocean. Energy can move between kinetic and potential forms (Røed 2019, §3.4), and neither run has been compared with observations. What the runs show is sensitivity: changing one line of `MOM_input` noticeably changes the model's deep circulation within two years.
-
-### The same test with eddies: ANU-TUB at 0.25° { #sec6-tub }
-
-The 100 km model is too coarse to form eddies of its own. Most of the ocean's kinetic energy is in eddies, so the next question is whether the difference survives once they are resolved. A 0.25° global run costs too much for a quick test, so this one uses ANU-TUB: an idealised ocean in a 40°-wide basin running from 70°S to 70°N, with an Antarctic-like shelf in the south, a channel like Drake Passage, steady winds and surface temperature set by latitude. Its grid is 0.25°, the same as the 25 km ACCESS-OM3.
+A 0.25° global run costs too much for a quick test, so this one uses ANU-TUB: an idealised ocean in a 40°-wide basin running from 70°S to 70°N, with an Antarctic-like shelf in the south, a channel like Drake Passage, steady winds and surface temperature set by latitude. Its grid is 0.25°, the same as the 25 km ACCESS-OM3.
 
 Eddies bring a complication: they are chaotic. A change too small to matter grows until the eddies are in different places. So before asking whether the scheme matters, we need a yardstick for chance.
 
-The test is the same as at 100 km, with one addition. Spin up ANU-TUB for five years with ENSTRO. Then run three copies for three more years: one unchanged, one switched to ENERGY, and one unchanged except that its temperature is nudged by a millionth of a degree. The nudged copy changes nothing physical. Whatever difference it shows from the unchanged run is chance, and a scheme effect has to be bigger than that to count.
+The test: spin up ANU-TUB for five years with ENSTRO. Then run three copies for three more years: one unchanged, one switched to ENERGY, and one unchanged except that its temperature is nudged by a millionth of a degree. The nudged copy changes nothing physical. Whatever difference it shows from the unchanged run is chance, and a scheme effect has to be bigger than that to count.
+
+??? note "How the nudged copies are made, and how to check one"
+
+    **What changes.** The nudged copy starts from a copy of the same restart file (the saved state of the ocean at the moment the copies split off). One field in it is changed: ocean temperature. Every ocean grid cell gets its own small random change, drawn from a bell curve with mean zero and standard deviation one millionth of a degree (10⁻⁶ °C). The largest change anywhere is about 5 millionths of a degree. Nothing else in the restart changes: not salinity, currents, sea level or land, and not the files of the sea-ice, atmosphere or river components.
+
+    **Why it works.** A millionth of a degree is far below anything an instrument could measure, or anything that changes the ocean's physics. But eddies are chaotic, so the change grows until the eddies sit in different places. The nudged copy is the same model with the same scheme, given different luck, which is the yardstick we want.
+
+    **Repeatable.** The random numbers come from a fixed seed, so the same seed gives the same nudged restart, bit for bit. ANU-TUB used seed 17112026; the two Tasman copies used seeds 1 and 2.
+
+    **One practical catch (ACCESS-OM3 only).** ACCESS-OM3 restart files carry a checksum for each field, and the model refuses to start if a field no longer matches it. After adding the nudge, the script recomputes temperature's checksum. It also leaves land cells at exactly zero, because the model's own checksum skips some all-land areas. (The first attempt at the Tasman copies missed this and stopped at start-up; the error is kept with the runs.)
+
+    **The scripts.** [`perturb_restart.py`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/scripts/perturb_restart.py) makes a nudged copy:
+
+    ```bash
+    python perturb_restart.py <restart dir> <new restart dir> <seed> [--ocean-only]
+    ```
+
+    and [`check_perturbation.py`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/scripts/check_perturbation.py) compares it with the original, file by file and field by field, and reports what differs and by how much. Run on the restarts actually used:
+
+    | Nudged restart | Fields that differ | Ocean cells changed | Land cells changed | Spread of the change |
+    |---|---|---|---|---|
+    | ANU-TUB 0.25°, seed 17112026 | `Temp` only | 9 600 000 of 9 600 000 | none | 1.00 × 10⁻⁶ °C |
+    | Tasman 1/4°, seeds 1 and 2 | `Temp` only | 1 000 350 of 1 000 350 | none | 1.00 × 10⁻⁶ °C |
+    | Tasman 1/10°, seeds 1 and 2 | `Temp` only | 6 272 775 of 6 272 775 | none | 1.00 × 10⁻⁶ °C |
+    | Tasman 1/20°, seeds 1 and 2 | `Temp` only | 25 100 025 of 25 100 025 (one cell unchanged in seed 2: its random change was smaller than the last stored digit) | none | 1.00 × 10⁻⁶ °C |
+
+    The Tasman steps are listed in order in [`README-tasman.md`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/README-tasman.md).
 
 For the ocean as a whole, it is not. Total kinetic energy with ENERGY differs from ENSTRO by -1.8 to +0.9 % across the three years, and the nudged copy differs by -0.6 to +1.1 %. The two are the same size.
 
@@ -544,7 +557,7 @@ By depth, one band stands out (figure). Between 200 m and 1 km, ENERGY has less 
 
 --8<-- "assets/coriolis-in-mom6/17_sec6_model-output-anu-tub-0-25-gadi.html"
 
-So the large deep difference seen at 100 km, where ENERGY had 37 % less kinetic energy below 3 km, does not appear here. What remains is a small loss, a few per cent, at intermediate depths. Two things changed between the tests, though: the grid spacing and the ocean itself. ANU-TUB has simpler coastlines and sea floor than the real ocean, and no sea ice or rivers, so we cannot yet say whether the difference shrank because eddies were resolved or because the basin is simpler.
+So over the whole basin the scheme makes no difference larger than chance; what remains is a small loss, a few per cent, at intermediate depths. ANU-TUB has simpler coastlines and sea floor than the real ocean, and no sea ice or rivers. Over steep, realistic sea floor the schemes may differ more (see [§3](#sec3): they differ where \(q\) changes sharply from corner to corner), so the next tests use realistic ACCESS-OM3 configurations.
 
 !!! note "Cautions"
 
