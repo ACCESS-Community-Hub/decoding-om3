@@ -15,14 +15,15 @@ import paths  # noqa: E402
 RUNS = None  # toy runs are found with paths.toy(scheme)
 I, j = ct.POINT
 SCHEMES = ["SADOURNY75_ENERGY", "SADOURNY75_ENSTRO", "ARAKAWA_HSU90", "ARAKAWA_LAMB81",
-           "ARAKAWA_LAMB_BLEND", "ROBUST_ENSTRO"]
+           "ARAKAWA_LAMB_BLEND", "ROBUST_ENSTRO", "WENOVI3RD_PV_ENSTRO", "WENOVI5TH_PV_ENSTRO", "WENOVI7TH_PV_ENSTRO"]
+WENO_N = {"WENOVI3RD_PV_ENSTRO": 2, "WENOVI5TH_PV_ENSTRO": 3, "WENOVI7TH_PV_ENSTRO": 4}
 Q = 1e-7  # display unit for q [m-1 s-1]
 
 def at(A, dj, di):  # value at (j+dj, i+di) for the worked u-point, 1-based (I, j)
     return A[(j - 1 + dj) % 8, (I - 1 + di) % 8]
 
 def data(s):
-    x = ct.load(paths.toy(s))
+    x = ct.load(paths.toy(s)); ct.prepare(s, paths.toy(s), x)
     q, vh, uh = x["PV"], x["vh"] / ct.DX, x["uh"] / ct.DX   # transports per metre: v*h [m2 s-1]
     d = dict(qN=at(q, 0, 0), qS=at(q, -1, 0), qW=at(q, 0, -1), qE=at(q, 0, 1),
              qSW=at(q, -1, -1), qSE=at(q, -1, 1),
@@ -33,6 +34,12 @@ def data(s):
     if h is not None:
         cor = x["CAu"] - x["gKEu"]
         d["maxerr"] = float((np.abs(h - cor) / np.abs(cor).max()).max())
+    if s in WENO_N:                                    # the rebuilt q and thickness at the worked point
+        n = WENO_N[s]; S = ct.S; av = ct.F0 + x["RV"]; hq = av / x["PV"]; vhx = x["vh"]
+        vu = 0.25 / ct.DX * ((S(vhx, 0, 1) + vhx) + (S(vhx, -1, 0) + S(vhx, -1, 1)))
+        qu = ct.weno(n, [S(av, m, 0) for m in range(-n, n)], [S(hq, m, 0) for m in range(-n, n)], vu)
+        d.update(q_u=at(qu, 0, 0), h_u=ct.F0 / at(qu, 0, 0), v_u=at(vu, 0, 0),
+                 hqS=at(hq, -1, 0), hqN=at(hq, 0, 0), ncorner=2 * n)
     if s == "ARAKAWA_LAMB81":
         ep = lambda di: ((at(q, 0, di) - at(q, -1, di - 1)) + (at(q, 0, di - 1) - at(q, -1, di))) / 24
         d["extra"] = (ep(0) * at(uh, 0, -1) - ep(1) * at(uh, 0, 1))
@@ -228,6 +235,22 @@ def schemes_block(bd, figures, path=str(paths.DATA / "schemes.json")):
 <p class="src">Shares from <code>schemes.json</code> (measured from the source text, check 2a); \\(q\\) and transports from each scheme's own toy run. The build stops unless every total equals the hand result in the toy table to rounding. {bd(48,'R2')}</p>"""
     return key + figures.schemes(path, toys) + table
 
+def extra_rows(D, gh):
+    """Hand-calculation text for ROBUST_ENSTRO and the three WENO schemes (added 3 Dec 2026)."""
+    out = {"ROBUST_ENSTRO": 'mean of the two corner \\(f+\\zeta\\) times the summed transports, divided by the sum of four '
+           'effective thicknesses (each one a transport divided by its velocity, kept between the two neighbouring '
+           'thicknesses), ' + gh("C", 729, 751) + '. The model uses the thickness and velocity from the middle of the step, '
+           'which the run does not save; estimated as the mean of the start and the end of the step, the hand value agrees '
+           f'to {D["ROBUST_ENSTRO"]["maxerr"]:.0e} at all 64 u-points. = <b>{D["ROBUST_ENSTRO"]["hand"] / Q:.1f}</b>'}
+    for s in WENO_N:
+        d = D[s]
+        out[s] = (f'\\(f+\\zeta\\) and the corner thickness are each rebuilt at the u-point from the {d["ncorner"]} corners on its '
+                  f'north–south line, leaning towards the side the flow comes from (here south), with weights that avoid rough '
+                  f'stretches; the rebuilt thickness is kept between its two neighbours ({d["hqS"]:.0f} and {d["hqN"]:.0f} m). '
+                  f'Here it is {d["h_u"]:.1f} m, so q = {d["q_u"] / Q:.3f}, times the same mean transport as ENSTRO, '
+                  f'{d["v_u"]:.1f}, = <b>{d["hand"] / Q:.1f}</b>')
+    return out
+
 def build(bd, gh):
     D = {s: data(s) for s in SCHEMES}
     with netCDF4.Dataset(paths.TOY_INPUT / "h_ic.nc") as nc:
@@ -239,8 +262,7 @@ def build(bd, gh):
     def row(s, arith, badge):
         d = D[s]
         hand = "–" if d["hand"] is None else f'{d["hand"]/1e-5:.9f}'
-        diff = ("2e-6 (approximate: needs mid-step fields the model does not save)" if d["hand"] is None
-                else f'{d["maxerr"]:.0e}')
+        diff = f'{d["maxerr"]:.0e}' + (" (estimated inputs)" if s == "ROBUST_ENSTRO" else "")
         rows.append(f'<tr><td><code>{s}</code></td><td class="ar">{arith}</td><td class="n">{hand}</td>'
                     f'<td class="n">{d["model"]/1e-5:.9f}</td><td class="n">{diff}</td><td>{badge}</td></tr>')
     en = D["SADOURNY75_ENERGY"]; es = D["SADOURNY75_ENSTRO"]
@@ -264,11 +286,8 @@ def build(bd, gh):
     row("ARAKAWA_LAMB_BLEND", 'blends Arakawa–Lamb, Arakawa–Hsu and Sadourny energy, with weights set by how much the thickness '
         'changes around each cell (' + gh("C", 585, 618) + '). Here no cell\'s thickness ratio exceeds 3:1, so the weights '
         'pick pure Arakawa–Lamb everywhere and the result equals it exactly', bd(48, 'R2'))
-    row("ROBUST_ENSTRO", 'mean of the two corner \\(f+\\zeta\\) times the mean transport, divided by an '
-        'effective thickness (each one the transport divided by the velocity, kept between the two neighbouring '
-        'thicknesses). By hand, with the saved fields: 0.999993 against the model\'s 0.999995 (×10⁻⁵ m s⁻²), and within '
-        '2 × 10⁻⁶ at all 64 u-points. Not to rounding, because the saved thickness and velocity are end-of-step values, '
-        'not the exact intermediate ones the model used (toy/check_robust.py)', bd(50, 'P4'))
+    for s, a in extra_rows(D, gh).items():
+        row(s, a, bd(50, 'R2') if s == "ROBUST_ENSTRO" else bd(48, 'R2'))
     sym = [("q(I,J)", "PV at the corner north of the u-point: (f + ζ) divided by the area-weighted mean thickness of the four cells around the corner, "+gh("C",525,532), n("qN")),
            ("q(I,J-1)", "PV at the corner south of it", n("qS")),
            ("q(I±1,J), q(I±1,J-1)", "neighbouring corners, used only by the Arakawa schemes",
@@ -295,8 +314,8 @@ def build(bd, gh):
 <p class="src">MOM6's own documentation covers both halves of this table: <a href="https://mom6.readthedocs.io/en/main/api/generated/pages/Horizontal_Indexing.html">Horizontal indexing and memory</a> explains the index convention, and <a href="https://mom6.readthedocs.io/en/main/api/generated/pages/Discrete_Coriolis.html">Discrete Coriolis Term</a> writes out the stencils for each scheme, in the same form as the hand formulas below. Index convention: lower-case <code>i</code>, <code>j</code> count cell centres; upper-case <code>I</code>, <code>J</code> count the faces and corners to the east and north of cell <code>i</code>, <code>j</code>. So <code>q(I,J)</code> sits at the north-east corner of cell \\((i, j)\\). Values of \\(q\\) are in \\(10^{{-7}}\\,\\mathrm{{m^{{-1}}\\,s^{{-1}}}}\\); transports are <code>vh</code> divided by the grid spacing, in \\(\\mathrm{{m^2\\,s^{{-1}}}}\\), which is just \\(v\\) times the thickness at the face.</p>
 <p>Multiply a \\(q\\) in those units by a transport and you get an acceleration in \\(10^{{-7}}\\,\\mathrm{{m\\,s^{{-2}}}}\\). The right answer for a uniform ocean would be \\(f v = 10^{{-5}}\\,\\mathrm{{m\\,s^{{-2}}}}\\), which is 100 in these units.</p>
 <div class="tw"><table class="toy"><tr><th>Scheme</th><th>By hand, in 10⁻⁷ m s⁻²</th><th>Hand, full precision (10⁻⁵ m s⁻²)</th><th>Model (10⁻⁵ m s⁻²)</th><th>Largest gap over all 64 u-points, as a fraction of the largest value</th><th></th></tr>{"".join(rows)}</table></div>
-<h4 class="sh" id="toy-all">Every scheme at every point</h4><p>The worked point is one of 64 <i>u</i>-points. The next figure shows every scheme's answer at all of them, including the three WENO schemes, which have no hand formula.</p>
+<h4 class="sh" id="toy-all">Every scheme at every point</h4><p>The worked point is one of 64 <i>u</i>-points. The next figure shows every scheme's answer at all of them, including the three WENO schemes.</p>
 {__import__("real").toy_panels()}
-<div class="three"><div><b>The maths predicts</b>multiply-then-average gives 100, which is \\(f v\\). That is special to this set-up: each corner's thickness is the average of the thicknesses at its two transports, so each corner's \\(q\\) times its own pair of transports gives twice \\(f\\,v\\): here 1.333 × (90 + 60) = 200 and 1.000 × (120 + 80) = 200, and ¼ × (200 + 200) = 100. Average-then-multiply gives about 102, because it also applies the higher \\(q\\) of the thinner northern corner to the larger southern transports. Arakawa–Hsu lands between the two.</div><div><b>The model does</b>the same, to every digit printed. The table compares the model's number with the hand formula at all 64 \\(u\\)-points, not just this one. {bd(48,'R2')}</div><div><b>The gap tells you</b>the largest difference at any of the 64 points, divided by the largest value of the term, is about \\(10^{{-16}}\\), the size of rounding in double precision. So the formulas described in §3 are what the compiled model computes, at least for these four schemes, on a uniform grid without land. The small departures from round numbers (0.999996 rather than 1) are real: the state moves a little during the one-second step, and the hand calculation uses that moved state too.</div></div>
-<div class="note"><b>Still to do with this toy.</b> The same state with the safety clamp on (<code>BOUND_CORIOLIS</code>), with the fast solver on (<code>SPLIT</code>, <code>SADOURNY</code>), with a sheared flow so that relative vorticity enters \\(q\\), and hand formulas for the last two schemes. Each run is a branch made by the ACCESS Experiment Generator from one YAML file (<code>toy-energy</code>, <code>toy-enstro</code>, <code>toy-ah90</code>, <code>toy-al81</code>, <code>toy-alblend</code>, <code>toy-robust</code>), run with Payu.</div>
+<div class="three"><div><b>The maths predicts</b>multiply-then-average gives 100, which is \\(f v\\). That is special to this set-up: each corner's thickness is the average of the thicknesses at its two transports, so each corner's \\(q\\) times its own pair of transports gives twice \\(f\\,v\\): here 1.333 × (90 + 60) = 200 and 1.000 × (120 + 80) = 200, and ¼ × (200 + 200) = 100. Average-then-multiply gives about 102, because it also applies the higher \\(q\\) of the thinner northern corner to the larger southern transports. Arakawa–Hsu lands between the two.</div><div><b>The model does</b>the same, to every digit printed. The table compares the model's number with the hand formula at all 64 \\(u\\)-points, not just this one. {bd(48,'R2')}</div><div><b>The gap tells you</b>the largest difference at any of the 64 points, divided by the largest value of the term, is about \\(10^{{-16}}\\), the size of rounding in double precision. So the formulas described in §3 are what the compiled model computes, for all nine schemes (<code>ROBUST_ENSTRO</code> to 10⁻⁹, because its mid-step inputs have to be estimated; see its row), on a uniform grid without land. The small departures from round numbers (0.999996 rather than 1) are real: the state moves a little during the one-second step, and the hand calculation uses that moved state too.</div></div>
+<div class="note"><b>Still to do with this toy.</b> The same state with the safety clamp on (<code>BOUND_CORIOLIS</code>), with the fast solver on (<code>SPLIT</code>, <code>SADOURNY</code>), with a sheared flow so that relative vorticity enters \\(q\\). Each run is a branch made by the ACCESS Experiment Generator from one YAML file (<code>toy-energy</code>, <code>toy-enstro</code>, <code>toy-ah90</code>, <code>toy-al81</code>, <code>toy-alblend</code>, <code>toy-robust</code>, <code>toy-weno3</code>, <code>toy-weno5</code>, <code>toy-weno7</code>), run with Payu.</div>
 '''

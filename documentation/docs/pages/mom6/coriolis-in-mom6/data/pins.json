@@ -17,6 +17,13 @@
   },
   {
    "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 576,
+   "end": 583,
+   "what": "ARAKAWA_LAMB81 weights a,b,c,d,ep_u",
+   "sha256": "0970335c5eb724fc8c2f2543777c5356006b6963a71879c10a193397b901f867"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
    "start": 709,
    "end": 714,
    "what": "SADOURNY75_ENERGY CAu stencil",
@@ -28,6 +35,27 @@
    "end": 720,
    "what": "SADOURNY75_ENSTRO CAu stencil",
    "sha256": "c6bfa8c36c69f44397e85ce039c3245f41a2284a12f65e20e45c94aaf4a3ffde"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 729,
+   "end": 751,
+   "what": "ROBUST_ENSTRO CAu",
+   "sha256": "0fa2c7b2b34e04ead803bdbd5f281040678b8b6ef54efc94b030a4c9aaad7255"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 729,
+   "end": 865,
+   "what": "ROBUST_ENSTRO and WENO CAu (all three orders)",
+   "sha256": "d1e8d5ef043b5538575642d68ba10c210c4d4a824890b331efca6487f377cc9d"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 805,
+   "end": 837,
+   "what": "WENOVI5TH_PV_ENSTRO CAu",
+   "sha256": "b1c7602c9d49efe420d59a598e9c32afe30f0801ca9b009287cae262a8e8123c"
   },
   {
    "file": "src/core/MOM_CoriolisAdv.F90",
@@ -66,6 +94,13 @@
   },
   {
    "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 1453,
+   "end": 1880,
+   "what": "fac_fn and the WENO reconstructions",
+   "sha256": "5b8832b5dc6ad5803f9c9c6b8055db21924bb98c3804c66d40ff38d1e31e634b"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
    "start": 2006,
    "end": 2018,
    "what": "BOUND_CORIOLIS parameter: help text, default False, schemes that switch it off",
@@ -84,6 +119,13 @@
    "end": 5771,
    "what": "SADOURNY parameter and default",
    "sha256": "e86a12e291f9568d57859e027a3977eff7ecea87f90a9369b4df48d5acae712d"
+  },
+  {
+   "file": "src/core/MOM_dynamics_unsplit.F90",
+   "start": 459,
+   "end": 480,
+   "what": "unsplit last stage: h_av and the Coriolis call",
+   "sha256": "cc1fe47aa9a9ac953493e1a86485adee8336d0fc622c29dce6091c0733c29b3d"
   }
  ]
 }

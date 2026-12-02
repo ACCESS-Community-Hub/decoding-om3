@@ -336,7 +336,7 @@ def toy_panels():
            f'<span>{mini(KZ)}the block enlarged in the <a href="#toyanim">two-orders figure</a> above</span>'
            f'<span>{mini(KR)}the worked <i>u</i>-point</span></div>')
     nW = sum(s.startswith("WENO") for s, _ in runs)
-    wnote = ' The WENO panels are model output only; there is no hand formula to check them against.' if nW else ''
+    wnote = ' The WENO rows of the table above check these panels against hand formulas.' if nW else ''
     cap = ('<p class="mockcap">Each panel is one scheme\'s Coriolis acceleration (<code>CAu − gKEu</code>) at all 64 <i>u</i>-points '
            'of the toy ocean after one step from the starting state, divided by the exact answer \\(f v\\). Colour shows the '
            'departure from \\(f v\\) in five steps each way (key above): white is exact, orange too large, blue too small. Beside each panel: '

@@ -91,7 +91,8 @@ lean ../lean/Coriolis.lean                  # check 1: every theorem accepted, n
 python fsrc.py /path/to/MOM6                # check 2a: the Fortran statements, rewritten mechanically and run
 python schemes_check.py                     # check 2a: conservation tests; rewrites ../data/schemes.json
 python check_pins.py /path/to/MOM6          # check 3: fails if any quoted line range changed
-python check_toy.py [--json out.json]      # check 2b: hand formulas against the compiled model (needs the toy runs)
+python check_toy.py [--json out.json]      # check 2b: hand formulas against the compiled model (needs the toy runs,
+                                           # and for ROBUST_ENSTRO the toy's h_ic.nc through CORIOLIS_TOY_INPUT)
 ```
 
 `/path/to/MOM6` is a checkout of [ACCESS-NRI/MOM6](https://github.com/ACCESS-NRI/MOM6) at `d11a149`, the commit
