@@ -567,21 +567,21 @@ So over the whole basin the scheme makes no difference larger than chance; what 
 
 ANU-TUB left one question open: does the difference stay small in an ocean with real coastlines and a real sea floor? The Tasman Sea, between Australia and New Zealand, is a good place to look. The East Australian Current runs down its western side, separates from the coast and sheds eddies, and the sea floor has steep slopes and ridges. It is also small enough to run at three grid spacings: 1/4°, 1/10° and 1/20° (about 25, 10 and 5 km).
 
-The model is ACCESS-OM3 cut down to the region (145–180°E, 48–25°S), with the same physics settings as the global 25 km (for 1/4°) and 8 km (for 1/10° and 1/20°) configurations. At its open edges the model is fed currents, temperature and salinity from a higher-resolution global model (ACCESS-OM2-01), and the weather is the same repeating year every year. Each grid spacing was first spun up for 10 years with ENSTRO. Then, from that state, four copies were run for the years 1910–1913: ENSTRO continued unchanged, ENERGY, and two nudged copies of ENSTRO (the yardstick for chance, made as described in the box above).
+The model is ACCESS-OM3 cut down to the region (145–180°E, 48–25°S), with the same physics settings as the global 25 km (for 1/4°) and 8 km (for 1/10° and 1/20°) configurations. At its open edges the model is fed currents, temperature and salinity from a higher-resolution global model (ACCESS-OM2-01), and the weather is the same repeating year every year. Each grid spacing was first spun up for 10 years with ENSTRO. Then, from that state, four copies were run from 1910 (for the years in the table): ENSTRO continued unchanged, ENERGY, and two nudged copies of ENSTRO (the yardstick for chance, made as described in the box above).
 
-The answer depends on the grid spacing (figure). Each row compares one year's whole-sea kinetic energy with ENSTRO's in the same year:
+The answer depends on the grid spacing (figure). Each year's whole-sea kinetic energy is compared with ENSTRO's in the same year; the table gives the range over the years:
 
-| Grid | ENERGY, change from ENSTRO | Nudged copies, change from ENSTRO | Time for the nudge to grow to half its full size |
-|---|---|---|---|
-| 1/4° | -8.3 to -4.6 % | -1.4 to +3.9 % | about 2.7 years |
-| 1/10° | -4.1 to -1.0 % | -1.9 to +2.8 % | about 8 months |
-| 1/20° | -1.8 to +2.3 % | -3.1 to +5.9 % | about 4 months |
+| Grid | Years | ENERGY, change from ENSTRO | Nudged copies, change from ENSTRO | Years with ENERGY below both copies | Time for the nudge to grow to half its full size |
+|---|---|---|---|---|---|
+| 1/4° | 1910–1919 | -8.3 to -3.4 % | -4.2 to +3.9 % | 10 of 10 | about 2.4 years |
+| 1/10° | 1910–1913 | -4.1 to -1.0 % | -1.9 to +2.8 % | 4 of 4 | about 8 months |
+| 1/20° | 1910–1913 | -1.8 to +2.3 % | -3.1 to +5.9 % | 2 of 4 | about 4 months |
 
-At 1/4°, ENERGY has less kinetic energy than ENSTRO in every year, by more than the nudged copies ever differ: a real effect of the scheme. At 1/10° ENERGY is lower in every year, but by no more than the nudged copies move by chance. At 1/20° it is inside the range of chance.
+At 1/4°, ENERGY has less kinetic energy than ENSTRO in every year, and less than both nudged copies in 10 of 10: a real effect of the scheme. At 1/10° ENERGY is lower in every year and below both copies in 4 of 4, but by no more than the copies themselves spread: borderline; these runs are being continued to 1919 to settle it. At 1/20° it is inside the range of chance.
 
 --8<-- "assets/coriolis-in-mom6/18_sec6_model-output-tasman-ke-by-res.html"
 
-How fast the nudge grows matters for reading this (second figure). At 1/4° the nudged copies stay close to ENSTRO for about 2.7 years, so in the first years they understate chance; the 1/4° and 1/10° runs are being extended to 1919 to check the result once the copies have fully drifted apart. At 1/20° the nudge reaches half its full size within about 4 months.
+How fast the nudge grows matters for reading this (second figure). At 1/4° the nudged copies stay close to ENSTRO for about 2.4 years, so in the first years they understate chance. The 1/4° runs were therefore continued to 1919: well after the copies have drifted apart, ENERGY is still below both of them in 10 of 10 years. At 1/20° the nudge reaches half its full size within about 4 months.
 
 --8<-- "assets/coriolis-in-mom6/19_sec6_model-output-tasman-divergence.html"
 
@@ -589,7 +589,7 @@ So with realistic coastlines and sea floor the scheme does matter at 1/4°, unli
 
 !!! note "Cautions"
 
-    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (a global 25 km test is under way). Two nudged copies give only a rough yardstick. These are four years per run; the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
+    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (a global 25 km test is under way). Two nudged copies give only a rough yardstick. The runs are short (1/4° 10 years, 1/10° 4 years, 1/20° 4 years); the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
 
 ## 7 · Run list for Gadi { #sec7 }
 

@@ -92,7 +92,9 @@ def section():
            "<code>ssu</code>, <code>ssv</code>, deviations from each year's mean. Numbers from "
            "<code>scripts/tasman_compare.py</code>; drawn by <code>scripts/tasman.py</code>.")
     yrs = sorted({y for r in J for y in J[r]["years"]})
-    badge = f"Model output · ACCESS-OM3 Tasman Sea, Gadi, {yrs[0]}–{yrs[-1]}"
+    spans = {f"{J[r]['years'][0]}–{J[r]['years'][-1]}" for r in J}
+    badge = ("Model output · ACCESS-OM3 Tasman Sea, Gadi, " + (spans.pop() if len(spans) == 1 else
+             ", ".join(f"{lab} {J[r]['years'][0]}–{J[r]['years'][-1]}" for r, lab in RES if r in J)))
     f1 = (f'<div class="fig figsvg"><div class="mockbadge realbadge">{badge}</div>{dots(J)}'
           f'<p class="mockcap">In each row, read the ENERGY dots (upper line) against the shaded range of the nudged copies (lower line). '
           f'Outside that range, the scheme did something chance did not.</p>'
@@ -124,7 +126,10 @@ def numbers(J=None):
                       en_noise=(min(P["noise1"] + P["noise2"]), max(P["noise1"] + P["noise2"])),
                       eke_energy=(min(E["energy"]), max(E["energy"])),
                       eke_noise=(min(E["noise1"] + E["noise2"]), max(E["noise1"] + E["noise2"])),
-                      days_to_half=float(half), ssh_ref_cm=ref)
+                      days_to_half=float(half), ssh_ref_cm=ref,
+                      n_years=len(d["years"]),
+                      n_below=int(sum(e < min(a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))),
+                      n_above=int(sum(e > max(a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))))
     return out
 
 
@@ -137,25 +142,40 @@ def markdown():
     def when(days):
         return f"about {days/365:.1f} years" if days > 300 else f"about {days/30.4:.0f} months"
     q, t, w = N.get("4th"), N.get("10th"), N.get("20th")
-    rows = "\n".join(f"| {v['lab']} | {r(v['en_energy'])} | {r(v['en_noise'])} | {when(v['days_to_half'])} |"
-                     for v in N.values())
+    rows = "\n".join(f"| {v['lab']} | {v['years'][0]}–{v['years'][-1]} | {r(v['en_energy'])} | {r(v['en_noise'])} | "
+                     f"{v['n_below']} of {v['n_years']} | {when(v['days_to_half'])} |" for v in N.values())
+    longer = [v for v in N.values() if len(v["years"]) > min(len(x["years"]) for x in N.values())]
+    nyrs = lambda v: f"{len(v['years'])} years"
+    def growth_text():
+        if q is None:
+            return ""
+        s = (f"At 1/4° the nudged copies stay close to ENSTRO for {when(q['days_to_half'])}, so in the first years they "
+             f"understate chance. ")
+        if len(q["years"]) >= 3 * q["days_to_half"] / 365:
+            s += (f"The 1/4° runs were therefore continued to {q['years'][-1]}: well after the copies have drifted apart, "
+                  f"ENERGY is still below both of them in {q['n_below']} of {q['n_years']} years. ")
+        else:
+            s += "The 1/4° runs are being continued to check the result once the copies have drifted apart. "
+        if w:
+            s += f"At 1/20° the nudge reaches half its full size within {when(w['days_to_half'])}."
+        return s
     return f"""### A realistic sea at three grid spacings: the Tasman Sea {{ #sec6-tasman }}
 
 ANU-TUB left one question open: does the difference stay small in an ocean with real coastlines and a real sea floor? The Tasman Sea, between Australia and New Zealand, is a good place to look. The East Australian Current runs down its western side, separates from the coast and sheds eddies, and the sea floor has steep slopes and ridges. It is also small enough to run at three grid spacings: 1/4°, 1/10° and 1/20° (about 25, 10 and 5 km).
 
-The model is ACCESS-OM3 cut down to the region (145–180°E, 48–25°S), with the same physics settings as the global 25 km (for 1/4°) and 8 km (for 1/10° and 1/20°) configurations. At its open edges the model is fed currents, temperature and salinity from a higher-resolution global model (ACCESS-OM2-01), and the weather is the same repeating year every year. Each grid spacing was first spun up for 10 years with ENSTRO. Then, from that state, four copies were run for the years {span}: ENSTRO continued unchanged, ENERGY, and two nudged copies of ENSTRO (the yardstick for chance, made as described in the box above).
+The model is ACCESS-OM3 cut down to the region (145–180°E, 48–25°S), with the same physics settings as the global 25 km (for 1/4°) and 8 km (for 1/10° and 1/20°) configurations. At its open edges the model is fed currents, temperature and salinity from a higher-resolution global model (ACCESS-OM2-01), and the weather is the same repeating year every year. Each grid spacing was first spun up for 10 years with ENSTRO. Then, from that state, four copies were run from {span.split('–')[0]} (for the years in the table): ENSTRO continued unchanged, ENERGY, and two nudged copies of ENSTRO (the yardstick for chance, made as described in the box above).
 
-The answer depends on the grid spacing (figure). Each row compares one year's whole-sea kinetic energy with ENSTRO's in the same year:
+The answer depends on the grid spacing (figure). Each year's whole-sea kinetic energy is compared with ENSTRO's in the same year; the table gives the range over the years:
 
-| Grid | ENERGY, change from ENSTRO | Nudged copies, change from ENSTRO | Time for the nudge to grow to half its full size |
-|---|---|---|---|
+| Grid | Years | ENERGY, change from ENSTRO | Nudged copies, change from ENSTRO | Years with ENERGY below both copies | Time for the nudge to grow to half its full size |
+|---|---|---|---|---|---|
 {rows}
 
-At 1/4°, ENERGY has less kinetic energy than ENSTRO in every year, by more than the nudged copies ever differ: a real effect of the scheme. At 1/10° ENERGY is lower {'in every year' if t and t['en_energy'][1] < 0 else 'in most years'}, but by no more than the nudged copies move by chance. At 1/20° it is inside the range of chance.
+At 1/4°, ENERGY has less kinetic energy than ENSTRO {'in every year' if q and q['en_energy'][1] < 0 else 'in most years'}, and less than both nudged copies in {q['n_below'] if q else '?'} of {q['n_years'] if q else '?'}: a real effect of the scheme. At 1/10° ENERGY is lower {'in every year' if t and t['en_energy'][1] < 0 else 'in most years'} and below both copies in {t['n_below'] if t else '?'} of {t['n_years'] if t else '?'}, but by no more than the copies themselves spread: borderline{'; these runs are being continued to 1919 to settle it' if t and len(t['years']) < 10 else ''}. At 1/20° it is inside the range of chance.
 
 --8<-- "assets/coriolis-in-mom6/18_sec6_model-output-tasman-ke-by-res.html"
 
-How fast the nudge grows matters for reading this (second figure). At 1/4° the nudged copies stay close to ENSTRO for {when(q['days_to_half']) if q else '?'}, so in the first years they understate chance; the 1/4° and 1/10° runs are being extended to 1919 to check the result once the copies have fully drifted apart. At 1/20° the nudge reaches half its full size within {when(w['days_to_half']) if w else '?'}.
+How fast the nudge grows matters for reading this (second figure). {growth_text()}
 
 --8<-- "assets/coriolis-in-mom6/19_sec6_model-output-tasman-divergence.html"
 
@@ -163,7 +183,7 @@ So with realistic coastlines and sea floor the scheme does matter at 1/4°, unli
 
 !!! note "Cautions"
 
-    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (a global 25 km test is under way). Two nudged copies give only a rough yardstick. These are four years per run; the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
+    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (a global 25 km test is under way). Two nudged copies give only a rough yardstick. The runs are short ({', '.join(f"{v['lab']} {nyrs(v)}" for v in N.values())}); the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
 """
 
 
