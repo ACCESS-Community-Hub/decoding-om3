@@ -8,6 +8,7 @@ from mockups import Ax, svg, F
 
 D = Path(__file__).resolve().parent.parent / "data/tasman"
 RES = [("4th", "1/4°"), ("10th", "1/10°"), ("20th", "1/20°")]
+OTHER = [("lamb81", "ARAKAWA_LAMB81", "m3"), ("weno5", "WENOVI5TH_PV_ENSTRO", "m4")]   # 1/4° only
 
 
 def load():
@@ -17,7 +18,7 @@ def load():
 def pct(J, key):
     """Per year, % change from ENSTRO of a domain-mean quantity, for energy, noise1, noise2."""
     z = np.array(J[key]["enstro"])
-    return {m: list(100 * (np.array(J[key][m]) / z - 1)) for m in ("energy", "noise1", "noise2")}
+    return {m: list(100 * (np.array(J[key][m]) / z - 1)) for m in J[key] if m != "enstro"}
 
 
 def _lim(vals, step=2):
@@ -32,7 +33,8 @@ def dots(J):
         P = {r: pct(J[r], key) for r in J}
         lim = _lim([v for r in P for m in P[r] for v in P[r][m]])
         a = Ax(70 + p * 330, 34, 250, 180, (-lim, lim), (0, 3))
-        tk = [t for t in range(-lim, lim + 1, 2 if lim <= 6 else 4)]
+        st = 2 if lim <= 6 else 4 if lim <= 12 else 8                      # ticks symmetric about zero
+        tk = sorted({s * k for k in range(0, lim + 1, st) for s in (-1, 1)})
         o.append(a.frame(xt=tk, xlab="change from ENSTRO (%)", title=title))
         o.append(f'<line class="mk-ref" x1="{F(a.X(0))}" y1="{F(a.y0)}" x2="{F(a.X(0))}" y2="{F(a.y0+a.h)}"/>')
         for i, (r, lab) in enumerate((r, l) for r, l in RES if r in J):
@@ -44,14 +46,20 @@ def dots(J):
             o.append(f'<rect class="m2" opacity="0.25" x="{F(a.X(lo))}" y="{F(y+3)}" width="{F(max(a.X(hi)-a.X(lo), 2))}" height="12"/>')
             for v in n:
                 o.append(f'<circle class="m2" cx="{F(a.X(v))}" cy="{F(y+9)}" r="3"/>')
+            ex = [(m, c) for m, _, c in OTHER if m in P[r]]
             for v in P[r]["energy"]:
-                o.append(f'<circle class="m1" cx="{F(a.X(v))}" cy="{F(y-9)}" r="3"/>')
-    leg = ('<div class="mk-leg"><span><i class="mk-sw m1"></i>ENERGY, one dot per year</span>'
+                o.append(f'<circle class="m1" cx="{F(a.X(v))}" cy="{F(y-(5 if ex else 9))}" r="3"/>')
+            for k, (m, c) in enumerate(ex):
+                for v in P[r][m]:
+                    o.append(f'<circle class="{c}" cx="{F(a.X(v))}" cy="{F(y-13-8*k)}" r="3"/>')
+    oth = "".join(f'<span><i class="mk-sw {c}"></i>{n} (1/4° only)</span>' for m, n, c in OTHER if any(m in J[r]["En"] for r in J))
+    leg = ('<div class="mk-leg"><span><i class="mk-sw m1"></i>ENERGY, one dot per year</span>' + oth +
            '<span><i class="mk-sw m2"></i>ENSTRO with a tiny temperature nudge (two copies, one dot per copy and year): '
            'the noise yardstick (shaded = its range)</span></div>')
     return svg(680, 270, "Two dot charts, one row per grid spacing (1/4, 1/10, 1/20 degree): the yearly percentage change "
                "from the ENSTRO run of (a) whole-depth kinetic energy and (b) surface eddy kinetic energy, for the ENERGY run "
-               "and for two copies of ENSTRO started from a slightly nudged temperature", "".join(o)) + leg
+               "and for two copies of ENSTRO started from a slightly nudged temperature"
+               + ("; at 1/4 degree also for the ARAKAWA_LAMB81 and WENOVI5TH_PV_ENSTRO schemes" if oth else ""), "".join(o)) + leg
 
 
 def divergence(J):
@@ -69,9 +77,14 @@ def divergence(J):
                      f'<text class="mk-t" x="{F(a.x0-6)}" y="{F(y+4)}" text-anchor="end">{tl}</text>')
         for k in ("noise1-enstro", "noise2-enstro", "noise1-noise2"):
             o.append(a.line(t, np.log10(np.maximum(S[k], 1e-2)), "mk-l m2", 'stroke-width="1"'))
+        for m, _, c in OTHER:
+            if f"{m}-enstro" in S:
+                o.append(a.line(t, np.log10(np.maximum(S[f"{m}-enstro"], 1e-2)), f"mk-l {c}", 'stroke-width="1.5"'))
         o.append(a.line(t, np.log10(np.maximum(S["energy-enstro"], 1e-2)), "mk-l m1", 'stroke-width="2"'))
     o.append(f'<text class="mk-t" transform="translate(18,119) rotate(-90)" text-anchor="middle">SSH difference (cm, RMS)</text>')
-    leg = ('<div class="mk-leg"><span><i class="mk-sw m1"></i>ENERGY − ENSTRO</span>'
+    oth = "".join(f'<span><i class="mk-sw {c}"></i>{n} − ENSTRO (1/4° only)</span>' for m, n, c in OTHER
+                  if any(f"{m}-enstro" in J[r]["rms_ssh"] for r in J))
+    leg = ('<div class="mk-leg"><span><i class="mk-sw m1"></i>ENERGY − ENSTRO</span>' + oth +
            '<span><i class="mk-sw m2"></i>pairs of ENSTRO runs that differ only by the nudge</span></div>')
     return svg(680, 250, "Three panels, one per grid spacing: the root-mean-square difference in daily sea surface height "
                "between runs against time on a log scale, for ENERGY against ENSTRO and for pairs of ENSTRO runs that "
@@ -96,7 +109,7 @@ def section():
     badge = ("Model output · ACCESS-OM3 Tasman Sea, Gadi, " + (spans.pop() if len(spans) == 1 else
              ", ".join(f"{lab} {J[r]['years'][0]}–{J[r]['years'][-1]}" for r, lab in RES if r in J)))
     f1 = (f'<div class="fig figsvg"><div class="mockbadge realbadge">{badge}</div>{dots(J)}'
-          f'<p class="mockcap">In each row, read the ENERGY dots (upper line) against the shaded range of the nudged copies (lower line). '
+          f'<p class="mockcap">In each row, read the ENERGY dots (the line just above the shading) against the shaded range of the nudged copies. '
           f'Outside that range, the scheme did something chance did not.</p>'
           f'<details class="cdet"><summary>How this was made</summary><p>{how}</p></details></div>')
     f2 = (f'<div class="fig figsvg"><div class="mockbadge realbadge">{badge}</div>{divergence(J)}'
@@ -132,6 +145,16 @@ def numbers(J=None):
                       n_above=int(sum(e > max(a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))),
                       n_lower=int(sum(e < 0 for e in P["energy"])),               # below ENSTRO
                       n_lowest=int(sum(e < min(0, a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))))
+        for m, _, _ in OTHER:
+            if m in P:
+                out[r][m] = dict(en=(min(P[m]), max(P[m])), eke=(min(E[m]), max(E[m])),
+                                 n_below=int(sum(x < min(a, b) for x, a, b in zip(P[m], P["noise1"], P["noise2"]))),
+                                 n_above=int(sum(x > max(a, b) for x, a, b in zip(P[m], P["noise1"], P["noise2"]))),
+                                 n_lower=int(sum(x < 0 for x in P[m])))
+                if "En_day" in d:                                          # gap after 30 days, % of ENSTRO
+                    z = np.array(d["En_day"]["enstro"])
+                    out[r][m]["day30"] = float(100 * (d["En_day"][m][30] / z[30] - 1))
+                    out[r]["energy_day30"] = float(100 * (d["En_day"]["energy"][30] / z[30] - 1))
     return out
 
 
@@ -161,6 +184,13 @@ def markdown():
         if w:
             s += f"At 1/20° the nudge reaches half its full size within {when(w['days_to_half'])}."
         return s
+    def others_text():
+        L, W = (q or {}).get("lamb81"), (q or {}).get("weno5")
+        if not (L and W and "day30" in L):
+            return ""
+        return f"""
+
+**Two more schemes at 1/4°.** `ARAKAWA_LAMB81` and `WENOVI5TH_PV_ENSTRO` (both described in [§3](#sec3)) were also run at 1/4°, from the same restart and over the same years, again changing only `CORIOLIS_SCHEME`. Both lose more kinetic energy than ENERGY. Whole-sea kinetic energy changes from ENSTRO's by {r(L['en'])} with LAMB81 and {r(W['en'])} with WENO5 (ENERGY: {r(q['en_energy'])}), below both nudged copies in {'every year' if L['n_below'] == W['n_below'] == q['n_years'] else f"{L['n_below']} and {W['n_below']} of {q['n_years']} years"}. Surface eddy kinetic energy is lower too ({r(L['eke'])} and {r(W['eke'])}), while ENERGY's is, if anything, higher ({r(q['eke_energy'])}, against {r(q['eke_noise'])} for the nudged copies). The gap does not build up slowly. After 30 days it is already {L['day30']:+.0f} % (LAMB81) and {W['day30']:+.0f} % (WENO5), and ENERGY's is {q['energy_day30']:+.0f} %; after that it stays about the same size. So the flow adjusts to each scheme within weeks, as if each scheme simply removes a share of the energy, rather than the circulation slowly drifting into a different state. For WENO5 this is no surprise: it leans upstream, which smooths on purpose. For LAMB81, which is not built to smooth, there is no simple explanation yet. These are single runs in one small region at one grid spacing. They show that the choice of scheme can matter at 1/4°, not which scheme is right."""
     return f"""### A realistic sea at three grid spacings: the Tasman Sea {{ #sec6-tasman }}
 
 ANU-TUB left one question open: does the difference stay small in an ocean with real coastlines and a real sea floor? The Tasman Sea, between Australia and New Zealand, is a good place to look. The East Australian Current runs down its western side, separates from the coast and sheds eddies, and the sea floor has steep slopes and ridges. It is also small enough to run at three grid spacings: 1/4°, 1/10° and 1/20° (about 25, 10 and 5 km).
@@ -179,7 +209,7 @@ At 1/4°, ENERGY has less kinetic energy than ENSTRO {'in every year' if q and q
 
 How fast the nudge grows matters for reading this (second figure). {growth_text()}
 
---8<-- "assets/coriolis-in-mom6/19_sec6_model-output-tasman-divergence.html"
+--8<-- "assets/coriolis-in-mom6/19_sec6_model-output-tasman-divergence.html"{others_text()}
 
 So with realistic coastlines and sea floor the scheme does matter at 1/4°, unlike in ANU-TUB at the same grid spacing, and the effect fades as the grid gets finer and the eddies are better resolved.
 
