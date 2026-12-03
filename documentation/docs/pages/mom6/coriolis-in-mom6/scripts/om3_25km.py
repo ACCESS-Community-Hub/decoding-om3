@@ -111,6 +111,13 @@ def markdown():
         return "every year" if N[k]["n_below"] == n else f"{N[k]['n_below']} of {n} years"
     L2 = N["maps"]["last2"]
     nz = lambda d, k: np.mean([d[k][p] for p in ("noise1-enstro", "noise2-enstro", "noise1-noise2")])
+    S = N["sshvar"]
+    if S["n_below"] == 0 and S["n_above"] == 0:
+        ssh = f"Sea-level variance is inside the range of chance ({r(S['energy'])}, copies {r(S['noise'])})."
+    else:
+        yrs = lambda k: "1 year" if S[k] == 1 else f"{S[k]} years"
+        ssh = (f"Sea-level variance shows no consistent difference: {r(S['energy'])} against the copies' {r(S['noise'])}, "
+               f"below both copies in {yrs('n_below')}, above both in {yrs('n_above')} and between them in the rest.")
     more = "" if n >= 5 else f" The runs are being continued to {y[0] + 4}; the numbers here cover {y[0]}–{y[-1]}."
     return f"""### The whole ocean at 25 km: global ACCESS-OM3 {{ #sec6-25km }}
 
@@ -118,7 +125,7 @@ The Tasman Sea is held in place at its edges by another model. The last test rem
 
 These runs save less than the Tasman runs (no daily sea level or surface currents), so the figure uses what they do save: whole-depth kinetic energy, surface kinetic energy from the daily surface speed, and the variance of sea level, a measure of the eddies.
 
-The result is the same in kind as in the Tasman Sea at 1/4°, but smaller. Whole-ocean kinetic energy with ENERGY differs from ENSTRO's by {r(N['En']['energy'])}, below both nudged copies in {cnt('En')}; the copies stay within {r(N['En']['noise'])}. Surface kinetic energy is lower too ({r(N['ske']['energy'])}, below both copies in {cnt('ske')}; copies {r(N['ske']['noise'])}). Sea-level variance is inside the range of chance ({r(N['sshvar']['energy'])}, copies {r(N['sshvar']['noise'])}). As at 1/4° in the Tasman Sea, the gap is there from the first year and does not grow.
+The result is the same in kind as in the Tasman Sea at 1/4°, but smaller. Whole-ocean kinetic energy with ENERGY differs from ENSTRO's by {r(N['En']['energy'])}, below both nudged copies in {cnt('En')}; the copies stay within {r(N['En']['noise'])}. Surface kinetic energy is lower too ({r(N['ske']['energy'])}, below both copies in {cnt('ske')}; copies {r(N['ske']['noise'])}). {ssh} As at 1/4° in the Tasman Sea, the gap is there from the first year and does not grow.
 
 --8<-- "assets/coriolis-in-mom6/20_sec6_model-output-om3-25km-global.html"
 

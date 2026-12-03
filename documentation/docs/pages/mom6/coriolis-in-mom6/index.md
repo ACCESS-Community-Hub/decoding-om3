@@ -610,21 +610,21 @@ So with realistic coastlines and sea floor the scheme does matter at 1/4°, unli
 
 ### The whole ocean at 25 km: global ACCESS-OM3 { #sec6-25km }
 
-The Tasman Sea is held in place at its edges by another model. The last test removes that: the global ACCESS-OM3 configuration at 25 km (1/4°), with sea ice, the same physics as the Tasman runs at 1/4°, and the same repeating year of weather. It had already been run for 20 years with ENSTRO. From 1 January 1920 three copies were run alongside it: ENERGY (only `CORIOLIS_SCHEME` changed, clamp kept on) and two nudged copies of ENSTRO. The original run itself serves as ENSTRO; a one-month rerun from the same restart matched it bit for bit, so any difference comes from the one change. The runs are being continued to 1924; the numbers here cover 1920–1923.
+The Tasman Sea is held in place at its edges by another model. The last test removes that: the global ACCESS-OM3 configuration at 25 km (1/4°), with sea ice, the same physics as the Tasman runs at 1/4°, and the same repeating year of weather. It had already been run for 20 years with ENSTRO. From 1 January 1920 three copies were run alongside it: ENERGY (only `CORIOLIS_SCHEME` changed, clamp kept on) and two nudged copies of ENSTRO. The original run itself serves as ENSTRO; a one-month rerun from the same restart matched it bit for bit, so any difference comes from the one change.
 
 These runs save less than the Tasman runs (no daily sea level or surface currents), so the figure uses what they do save: whole-depth kinetic energy, surface kinetic energy from the daily surface speed, and the variance of sea level, a measure of the eddies.
 
-The result is the same in kind as in the Tasman Sea at 1/4°, but smaller. Whole-ocean kinetic energy with ENERGY differs from ENSTRO's by -1.4 to -1.1 %, below both nudged copies in every year; the copies stay within -0.6 to +0.4 %. Surface kinetic energy is lower too (-1.0 to -0.3 %, below both copies in every year; copies -0.5 to +0.4 %). Sea-level variance is inside the range of chance (-0.7 to -0.3 %, copies -1.2 to +0.0 %). As at 1/4° in the Tasman Sea, the gap is there from the first year and does not grow.
+The result is the same in kind as in the Tasman Sea at 1/4°, but smaller. Whole-ocean kinetic energy with ENERGY differs from ENSTRO's by -1.4 to -1.1 %, below both nudged copies in every year; the copies stay within -0.6 to +0.4 %. Surface kinetic energy is lower too (-1.0 to -0.3 %, below both copies in every year; copies -0.5 to +0.4 %). Sea-level variance shows no consistent difference: -0.7 to +1.5 % against the copies' -1.2 to +0.0 %, below both copies in 2 years, above both in 1 year and between them in the rest. As at 1/4° in the Tasman Sea, the gap is there from the first year and does not grow.
 
 --8<-- "assets/coriolis-in-mom6/20_sec6_model-output-om3-25km-global.html"
 
-The nudged copies take about 1.7 years to drift half as far apart as ENERGY and ENSTRO (right panel), so in the first years they understate chance. The kinetic-energy gap is just as clear in the later years, when they have drifted apart. The mean sea level shows the same thing: averaged over 1922–1923, ENERGY's differs from ENSTRO's by 2.0 cm (root mean square over the ocean), about twice the 1.0 cm that separates the copies. Maps of the difference (not shown; `om3_25km_compare.py --quicklook`) put some of it in broad patches at high latitudes, not only in the eddy-rich currents.
+The nudged copies take about 1.7 years to drift half as far apart as ENERGY and ENSTRO (right panel), so in the first years they understate chance. The kinetic-energy gap is just as clear in the later years, when they have drifted apart. The mean sea level shows the same thing: averaged over 1923–1924, ENERGY's differs from ENSTRO's by 2.0 cm (root mean square over the ocean), about twice the 1.1 cm that separates the copies. Maps of the difference (not shown; `om3_25km_compare.py --quicklook`) put some of it in broad patches at high latitudes, not only in the eddy-rich currents.
 
 So in the global model at 25 km the choice of scheme changes the ocean's kinetic energy by about one per cent: a real but small effect, a fraction of what it is in the Tasman Sea at the same grid spacing.
 
 !!! note "Cautions"
 
-    The runs are short (4 years): the deep ocean has hardly begun to respond, and a slow drift could still appear. Two nudged copies give only a rough yardstick. ENERGY was compared only with ENSTRO here; the other schemes were run only in the Tasman Sea. And none of this says which scheme is closer to the real ocean.
+    The runs are short (5 years): the deep ocean has hardly begun to respond, and a slow drift could still appear. Two nudged copies give only a rough yardstick. ENERGY was compared only with ENSTRO here; the other schemes were run only in the Tasman Sea. And none of this says which scheme is closer to the real ocean.
 
 ## 7 · Run list for Gadi { #sec7 }
 
