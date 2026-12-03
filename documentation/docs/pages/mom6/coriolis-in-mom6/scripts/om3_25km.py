@@ -102,6 +102,23 @@ def numbers(J=None):
     return out
 
 
+def regional():
+    """Per-region whole-depth (kez) and surface eddy (eke) kinetic energy, % of ENSTRO, from
+    ../data/om3_25km_regional.json (written by om3_25km_regional.py)."""
+    R = json.load(open(D.parent / "om3_25km_regional.json"))
+    out = {"eddy_rich_frac": R["regions"]["eddy_rich"]["area_frac"]}
+    for reg, G in R["regions"].items():
+        out[reg] = {}
+        for k in ("kez", "ske", "eke"):
+            P = G[k]["pct"]
+            out[reg][k] = dict(energy=(min(P["energy"]), max(P["energy"])),
+                               noise=(min(P["noise1"] + P["noise2"]), max(P["noise1"] + P["noise2"])),
+                               n_below=int(sum(e < min(a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))),
+                               n_above=int(sum(e > max(a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))),
+                               share=G[k]["share_of_global_diff"])
+    return out
+
+
 def markdown():
     """The §6 global 25 km subsection as it appears in index.md (python om3_25km.py --markdown)."""
     N = numbers()
@@ -118,6 +135,23 @@ def markdown():
         yrs = lambda k: "1 year" if S[k] == 1 else f"{S[k]} years"
         ssh = (f"Sea-level variance shows no consistent difference: {r(S['energy'])} against the copies' {r(S['noise'])}, "
                f"below both copies in {yrs('n_below')}, above both in {yrs('n_above')} and between them in the rest.")
+    G = regional()
+    import tasman
+    T4 = tasman.numbers()["4th"]
+    n_of = lambda m: "every year" if m == n else f"{m} of {n} years"
+    tz, so, er, ep = G["tasman"]["kez"], G["southern_ocean"]["kez"], G["eddy_rich"]["kez"], G["eddy_poor"]["kez"]
+    wbc = all(G[b]["kez"]["energy"][0] < 0 < G[b]["kez"]["energy"][1] for b in ("gulf_stream", "kuroshio", "agulhas"))
+    where = (f"Where in the ocean is the difference? Splitting the whole-depth kinetic energy by region (`om3_25km_regional.py`) answers this. "
+             f"In a box around the Tasman Sea (145–180°E, 48–25°S) whole-depth kinetic energy with ENERGY differs from ENSTRO's by {r(tz['energy'])}, "
+             f"below both copies in {n_of(tz['n_below'])} (copies {r(tz['noise'])}). That is close to the {r(T4['en_energy'])} of the regional Tasman runs at 1/4°, "
+             f"so the regional model was not misled by its edges: the Tasman Sea simply responds more than the ocean as a whole. "
+             f"Near the surface the Tasman eddies are, if anything, slightly stronger with ENERGY (surface eddy kinetic energy above both copies in {n_of(G['tasman']['eke']['n_above'])}), as in the regional runs, so the loss there is below the surface. "
+             f"Most of the global deficit, {100 * so['share']:.0f} %, is in the Southern Ocean (40–65°S, {r(so['energy'])}). "
+             f"It is not in the eddy-rich currents: in the {100 * G['eddy_rich_frac']:.0f} % of the ocean with the most surface eddy energy the change is only {r(er['energy'])}, "
+             f"and {100 * ep['share']:.0f} % of the deficit is in the remaining {100 - 100 * G['eddy_rich_frac']:.0f} %."
+             + (" In the Gulf Stream, Kuroshio and Agulhas boxes it goes up in some years and down in others, with no consistent sign."
+               if wbc else "")
+             + f" (These regional numbers are computed from monthly output and give a slightly larger global change, {r(G['global']['kez']['energy'])}, than the model's own total above, so read them as where the change is rather than its exact size.)")
     more = "" if n >= 5 else f" The runs are being continued to {y[0] + 4}; the numbers here cover {y[0]}–{y[-1]}."
     return f"""### The whole ocean at 25 km: global ACCESS-OM3 {{ #sec6-25km }}
 
@@ -129,9 +163,11 @@ The result is the same in kind as in the Tasman Sea at 1/4°, but smaller. Whole
 
 --8<-- "assets/coriolis-in-mom6/20_sec6_model-output-om3-25km-global.html"
 
-The nudged copies take about {N['days_to_half'] / 365:.1f} years to drift half as far apart as ENERGY and ENSTRO (right panel), so in the first years they understate chance. The kinetic-energy gap is just as clear in the later years, when they have drifted apart. The mean sea level shows the same thing: averaged over {L2['years'][0]}–{L2['years'][-1]}, ENERGY's differs from ENSTRO's by {L2['ssh_cm']['energy-enstro']:.1f} cm (root mean square over the ocean), about twice the {nz(L2, 'ssh_cm'):.1f} cm that separates the copies. Maps of the difference (not shown; `om3_25km_compare.py --quicklook`) put some of it in broad patches at high latitudes, not only in the eddy-rich currents.
+The nudged copies take about {N['days_to_half'] / 365:.1f} years to drift half as far apart as ENERGY and ENSTRO (right panel), so in the first years they understate chance. The kinetic-energy gap is just as clear in the later years, when they have drifted apart. The mean sea level shows the same thing: averaged over {L2['years'][0]}–{L2['years'][-1]}, ENERGY's differs from ENSTRO's by {L2['ssh_cm']['energy-enstro']:.1f} cm (root mean square over the ocean), about twice the {nz(L2, 'ssh_cm'):.1f} cm that separates the copies.
 
-So in the global model at 25 km the choice of scheme changes the ocean's kinetic energy by about one per cent: a real but small effect, a fraction of what it is in the Tasman Sea at the same grid spacing.
+{where}
+
+So in the global model at 25 km the choice of scheme changes the ocean's kinetic energy by about one per cent: a real but small effect. The Tasman Sea is one of the places where it is largest, in the global run as in the regional ones.
 
 !!! note "Cautions"
 
