@@ -43,7 +43,8 @@ Each model-output figure comes from one sweep in mom6-coriolis-configs (`experim
 | §3 tiny ocean | 03, 04, 05, 07 | `toy_all.yaml` (1 step, `NRUNS=1`) | `coriolis_toy9-toy-<scheme>-*` | `check_toy.py` (check 2b, prints and `--json`) | `toy_anim.py`, `toy_section.py`, `real.py` (`toy_panels`), `figures.py` |
 | §4 gyre | 09, 10 | `gyre_schemes.yaml`; Munk checks `gyre_nodrag.yaml`, `gyre_munk.yaml` | `coriolis_gyre3-gyre-*`, `coriolis_gyre_nodrag-*`, `coriolis_gyre_munk-*` | `munk_check.py` (where the boundary current reverses, quoted in §4) | `real.py` (`gyre`, `vort`) |
 | §5 jet | 13, 14, 15 | `jet.yaml` | `coriolis_jet-jet{A,B,S}-*` | read directly | `real.py` (`jet`, `ee`, `split`) |
-| §6 Tasman Sea 1/4°, 1/10°, 1/20° | 18, 19 | `tasman_ryf_<res>.yaml` after the spin-up and noise restarts described in `experiment-generator/README-tasman.md` (config branches `tasman-ryf-<res>`) | `tasman_ryf_<res>-{enstro,energy,noise1,noise2}` | `tasman_compare.py` → `data/tasman/<res>.json` | `tasman.py` |
+| §6 Tasman Sea 1/4°, 1/10°, 1/20° | 18, 19 | `tasman_ryf_<res>.yaml` after the spin-up and noise restarts described in `experiment-generator/README-tasman.md` (config branches `tasman-ryf-<res>`) | `tasman_ryf_<res>-{enstro,energy,noise1,noise2}`, and at 1/4° also `tasman_ryf_4th-{lamb81,weno5}` | `tasman_compare.py` → `data/tasman/<res>.json` | `tasman.py` |
+| §6 global ACCESS-OM3 25 km | 20 | `om3_25km_ryf.yaml` after the noise restarts and one-month check described in its header (config branch `om3-25km-ryf`) | `om3_25km_ryf-{energy,noise1,noise2}`; ENSTRO is the original run `MC_25km_jra_ryf+wombatlite-test5.1-5c6ad028` (`/g/data/ik11/outputs/access-om3-025`), `output020`–`024` | `om3_25km_compare.py` → `data/om3_25km.json` | `om3_25km.py` |
 | §6 ANU-TUB 0.25° | 17 | `anu_tub_spinup.yaml` (5 years), then `perturb_restart.py`, then `anu_tub_branches.yaml` (3 years each) | `tub-enstro`, `tub-energy`, `tub-enstro-pert` | `tub_compare.py` → `data/tub_compare.json`; `tub_bands_by_year.py` → `data/tub025.json` | `tub025.py` |
 
 Figures 02, 06 and 08, 11, 12 need no model output. Figure 02 is an analytical calculation (`mockups.py`) and figure 06 is the corner diagram (`corner.py`). Figures 08, 11 and 12 are mock-ups of figures still to come (`mockups.py`). Figure 01 is the C-grid diagram (`figures.py`).
@@ -64,6 +65,10 @@ python tub_bands_by_year.py    # writes ../data/tub025.json
 export CORIOLIS_TASMAN_ARCHIVE=/scratch/$PROJECT/$USER/access-om3/archive   # where the Tasman runs are (payu's default for ACCESS-OM3)
 python tasman_compare.py       # writes ../data/tasman/{4th,10th,20th}.json; streams daily surface fields (1/20°: ~30 min)
 python tasman.py --markdown    # prints the §6 Tasman subsection with its numbers filled in from data/tasman (paste over the one in index.md)
+export CORIOLIS_25KM_ARCHIVE=/scratch/$PROJECT/$USER/access-om3/archive    # where the 25 km branches are (defaults to CORIOLIS_TASMAN_ARCHIVE)
+export CORIOLIS_25KM_CONTROL=/g/data/ik11/outputs/access-om3-025/MC_25km_jra_ryf+wombatlite-test5.1-5c6ad028   # the default
+python om3_25km_compare.py    # writes ../data/om3_25km.json; reads ~2.5 GB of daily surface speed per run and year (~40 min in all)
+python om3_25km.py --markdown  # prints the §6 25 km subsection with its numbers filled in (paste over the one in index.md)
 python redraw.py --out ../redrawn          # redraws every figure and compares it with the published copy
 ```
 
@@ -100,6 +105,4 @@ in the `access-om3/2026.05.004` release. `check_toy.py` finds the toy runs throu
 
 ## Still to come
 
-- The Tasman Sea regional runs (1/4°, 1/10°, 1/20°): the configuration branches and generation instructions go into
-  mom6-coriolis-configs once the spin-ups finish. Their inputs are generated, not stored.
 - The links to mom6-coriolis-configs point at branch names. They will be pinned to commits once that repository's history is final.

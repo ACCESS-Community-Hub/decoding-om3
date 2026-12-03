@@ -19,6 +19,11 @@ ARCHIVE = Path(os.environ.get("CORIOLIS_ARCHIVE") or
 TASMAN_ARCHIVE = Path(os.environ.get("CORIOLIS_TASMAN_ARCHIVE") or
                       f"/scratch/{os.environ.get('PROJECT', 'PROJECT')}/{os.environ.get('USER', 'USER')}/access-om3/archive")
 TOY_INPUT = Path(os.environ.get("CORIOLIS_TOY_INPUT") or ARCHIVE.parent / "input/coriolis-toy")
+# Global 25 km branches (experiment-generator/om3_25km_ryf.yaml in the configs repo): om3_25km_ryf-{energy,noise1,noise2}.
+OM3_25KM_ARCHIVE = Path(os.environ.get("CORIOLIS_25KM_ARCHIVE") or TASMAN_ARCHIVE)
+# Their ENSTRO control is the original run they branch from (1 Jan 1920 = its restart019): years 1920-1924 = output020-024.
+OM3_25KM_CONTROL = Path(os.environ.get("CORIOLIS_25KM_CONTROL") or
+                        "/g/data/ik11/outputs/access-om3-025/MC_25km_jra_ryf+wombatlite-test5.1-5c6ad028")
 
 # toy sweep (experiment-generator/toy_all.yaml): CORIOLIS_SCHEME value -> branch name
 TOY = {"SADOURNY75_ENERGY": "toy-energy", "SADOURNY75_ENSTRO": "toy-enstro", "ARAKAWA_HSU90": "toy-ah90",

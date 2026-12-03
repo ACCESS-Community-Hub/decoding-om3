@@ -606,7 +606,25 @@ So with realistic coastlines and sea floor the scheme does matter at 1/4°, unli
 
 !!! note "Cautions"
 
-    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (a global 25 km test is under way). Two nudged copies give only a rough yardstick. The runs are short (1/4° 10 years, 1/10° 10 years, 1/20° 4 years); the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
+    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (it does: in the global 25 km test below the effect is much smaller). Two nudged copies give only a rough yardstick. The runs are short (1/4° 10 years, 1/10° 10 years, 1/20° 4 years); the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
+
+### The whole ocean at 25 km: global ACCESS-OM3 { #sec6-25km }
+
+The Tasman Sea is held in place at its edges by another model. The last test removes that: the global ACCESS-OM3 configuration at 25 km (1/4°), with sea ice, the same physics as the Tasman runs at 1/4°, and the same repeating year of weather. It had already been run for 20 years with ENSTRO. From 1 January 1920 three copies were run alongside it: ENERGY (only `CORIOLIS_SCHEME` changed, clamp kept on) and two nudged copies of ENSTRO. The original run itself serves as ENSTRO; a one-month rerun from the same restart matched it bit for bit, so any difference comes from the one change. The runs are being continued to 1924; the numbers here cover 1920–1923.
+
+These runs save less than the Tasman runs (no daily sea level or surface currents), so the figure uses what they do save: whole-depth kinetic energy, surface kinetic energy from the daily surface speed, and the variance of sea level, a measure of the eddies.
+
+The result is the same in kind as in the Tasman Sea at 1/4°, but smaller. Whole-ocean kinetic energy with ENERGY differs from ENSTRO's by -1.4 to -1.1 %, below both nudged copies in every year; the copies stay within -0.6 to +0.4 %. Surface kinetic energy is lower too (-1.0 to -0.3 %, below both copies in every year; copies -0.5 to +0.4 %). Sea-level variance is inside the range of chance (-0.7 to -0.3 %, copies -1.2 to +0.0 %). As at 1/4° in the Tasman Sea, the gap is there from the first year and does not grow.
+
+--8<-- "assets/coriolis-in-mom6/20_sec6_model-output-om3-25km-global.html"
+
+The nudged copies take about 1.7 years to drift half as far apart as ENERGY and ENSTRO (right panel), so in the first years they understate chance. The kinetic-energy gap is just as clear in the later years, when they have drifted apart. The mean sea level shows the same thing: averaged over 1922–1923, ENERGY's differs from ENSTRO's by 2.0 cm (root mean square over the ocean), about twice the 1.0 cm that separates the copies. Maps of the difference (not shown; `om3_25km_compare.py --quicklook`) put some of it in broad patches at high latitudes, not only in the eddy-rich currents.
+
+So in the global model at 25 km the choice of scheme changes the ocean's kinetic energy by about one per cent: a real but small effect, a fraction of what it is in the Tasman Sea at the same grid spacing.
+
+!!! note "Cautions"
+
+    The runs are short (4 years): the deep ocean has hardly begun to respond, and a slow drift could still appear. Two nudged copies give only a rough yardstick. ENERGY was compared only with ENSTRO here; the other schemes were run only in the Tasman Sea. And none of this says which scheme is closer to the real ocean.
 
 ## 7 · Run list for Gadi { #sec7 }
 
@@ -624,7 +642,7 @@ Every model run on this page is a branch made by the [ACCESS Experiment Generato
 | ANU-TUB 0.25° | [§6](#sec6) | [`anu_tub_spinup.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/anu_tub_spinup.yaml), then [`anu_tub_branches.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/anu_tub_branches.yaml) | 5-year spin-up; then ENSTRO, ENERGY, one nudged ENSTRO, 3 years each | 1 + 3 |
 | Tasman Sea 1/4° | [§6](#sec6-tasman) | [`tasman_ryf_4th.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/tasman_ryf_4th.yaml) | ENSTRO, ENERGY, two nudged ENSTRO, `ARAKAWA_LAMB81`, `WENOVI5TH_PV_ENSTRO`; 1910–1919 | 6 |
 | Tasman Sea 1/10°, 1/20° | [§6](#sec6-tasman) | [`tasman_ryf_10th.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/tasman_ryf_10th.yaml), [`tasman_ryf_20th.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/tasman_ryf_20th.yaml) | ENSTRO, ENERGY, two nudged ENSTRO (1/10° 1910–1919; 1/20° 1910–1913) | 4 + 4 |
-| Global ACCESS-OM3 25 km | [§6](#sec6) | [`om3_25km_ryf.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/om3_25km_ryf.yaml) | ENERGY, two nudged ENSTRO, 1920–1924 (running); ENSTRO is the original run itself, after a one-month bit-for-bit check | 3 + 1 |
+| Global ACCESS-OM3 25 km | [§6](#sec6-25km) | [`om3_25km_ryf.yaml`](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/om3_25km_ryf.yaml) | ENERGY, two nudged ENSTRO, 1920–1924; ENSTRO is the original run itself, after a one-month bit-for-bit check | 3 + 1 |
 
 The Tasman runs start from a 10-year ENSTRO spin-up at each grid spacing ([README-tasman.md](https://github.com/chrisb13/mom6-coriolis-configs/blob/main/experiment-generator/README-tasman.md)); every eddying set uses OM3's settings, clamp included ([§3](#what-access-om3-uses-today)).
 
