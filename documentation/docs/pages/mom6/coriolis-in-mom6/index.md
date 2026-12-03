@@ -576,7 +576,7 @@ So over the whole basin the scheme makes no difference larger than chance; what 
 
 !!! note "Cautions"
 
-    ANU-TUB is a simplified basin, not ACCESS-OM3; a 25 km ACCESS-OM3 test would settle the resolution question directly. There is only one nudged copy, so the yardstick is rough; two or three more would show whether the 200 m–1 km gap is real. The spin-up was short: kinetic energy was still rising when the branches started, so the deep ocean is far from settled. And these runs say nothing about which scheme is closer to the real ocean.
+    ANU-TUB is a simplified basin, not ACCESS-OM3; the global 25 km ACCESS-OM3 runs [below](#sec6-25km) test the real configuration. There is only one nudged copy, so the yardstick is rough; two or three more would show whether the 200 m–1 km gap is real. The spin-up was short: kinetic energy was still rising when the branches started, so the deep ocean is far from settled. And these runs say nothing about which scheme is closer to the real ocean.
 
 ### A realistic sea at three grid spacings: the Tasman Sea { #sec6-tasman }
 
