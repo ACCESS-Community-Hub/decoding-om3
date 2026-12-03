@@ -129,7 +129,9 @@ def numbers(J=None):
                       days_to_half=float(half), ssh_ref_cm=ref,
                       n_years=len(d["years"]),
                       n_below=int(sum(e < min(a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))),
-                      n_above=int(sum(e > max(a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))))
+                      n_above=int(sum(e > max(a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))),
+                      n_lower=int(sum(e < 0 for e in P["energy"])),               # below ENSTRO
+                      n_lowest=int(sum(e < min(0, a, b) for e, a, b in zip(P["energy"], P["noise1"], P["noise2"]))))
     return out
 
 
@@ -171,7 +173,7 @@ The answer depends on the grid spacing (figure). Each year's whole-sea kinetic e
 |---|---|---|---|---|---|
 {rows}
 
-At 1/4°, ENERGY has less kinetic energy than ENSTRO {'in every year' if q and q['en_energy'][1] < 0 else 'in most years'}, and less than both nudged copies in {q['n_below'] if q else '?'} of {q['n_years'] if q else '?'}: a real effect of the scheme. At 1/10° ENERGY is lower {'in every year' if t and t['en_energy'][1] < 0 else 'in most years'} and below both copies in {t['n_below'] if t else '?'} of {t['n_years'] if t else '?'}, but by no more than the copies themselves spread: borderline{'; these runs are being continued to 1919 to settle it' if t and len(t['years']) < 10 else ''}. At 1/20° it is inside the range of chance.
+At 1/4°, ENERGY has less kinetic energy than ENSTRO {'in every year' if q and q['en_energy'][1] < 0 else 'in most years'}, and less than both nudged copies in {q['n_below'] if q else '?'} of {q['n_years'] if q else '?'}: a real effect of the scheme. At 1/10° ENERGY is lower than ENSTRO in {t['n_lower'] if t else '?'} of {t['n_years'] if t else '?'} years and the lowest of the four runs in {t['n_lowest'] if t else '?'} (chance alone would make it the lowest about one year in four), but by no more than the copies themselves spread from year to year: at most a small tendency in the same direction as at 1/4°{'; these runs are being continued to 1919 to settle it' if t and len(t['years']) < 10 else ''}. At 1/20° it is inside the range of chance.
 
 --8<-- "assets/coriolis-in-mom6/18_sec6_model-output-tasman-ke-by-res.html"
 
