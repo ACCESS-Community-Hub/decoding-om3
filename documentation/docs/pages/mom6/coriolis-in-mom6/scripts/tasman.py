@@ -182,7 +182,9 @@ def markdown():
         else:
             s += "The 1/4° runs are being continued to check the result once the copies have drifted apart. "
         if w:
-            s += f"At 1/20° the nudge reaches half its full size within {when(w['days_to_half'])}."
+            s += (f"At 1/20° the nudge reaches half its full size within {when(w['days_to_half'])}, so the copies are a fair "
+                  f"yardstick for nearly all of its {w['n_years']} years ({w['years'][0]}–{w['years'][-1]}). The 1/20° runs, "
+                  f"the most expensive, were not continued beyond {w['years'][-1]}.")
         return s
     def others_text():
         L, W = (q or {}).get("lamb81"), (q or {}).get("weno5")
@@ -215,7 +217,7 @@ So with realistic coastlines and sea floor the scheme does matter at 1/4°, unli
 
 !!! note "Cautions"
 
-    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (it does: in the global 25 km test below the effect is much smaller). Two nudged copies give only a rough yardstick. The runs are short ({', '.join(f"{v['lab']} {nyrs(v)}" for v in N.values())}); the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
+    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently. In the global 25 km test below, the same box loses about as much kinetic energy as here, while the ocean as a whole loses much less. Two nudged copies give only a rough yardstick. The runs are short ({', '.join(f"{v['lab']} {nyrs(v)}" for v in N.values())}); the deep ocean has barely begun to respond. Kinetic energy is one number; the global run suggests the loss here is below the surface, but its depth structure is still to be looked at. And none of this says which scheme is closer to the real ocean.
 """
 
 

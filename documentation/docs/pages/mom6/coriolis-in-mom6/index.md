@@ -596,7 +596,7 @@ At 1/4°, ENERGY has less kinetic energy than ENSTRO in every year, and less tha
 
 --8<-- "assets/coriolis-in-mom6/18_sec6_model-output-tasman-ke-by-res.html"
 
-How fast the nudge grows matters for reading this (second figure). At 1/4° the nudged copies stay close to ENSTRO for about 2.4 years, so in the first years they understate chance. The 1/4° runs were therefore continued to 1919: well after the copies have drifted apart, ENERGY is still below both of them in 10 of 10 years. At 1/20° the nudge reaches half its full size within about 4 months.
+How fast the nudge grows matters for reading this (second figure). At 1/4° the nudged copies stay close to ENSTRO for about 2.4 years, so in the first years they understate chance. The 1/4° runs were therefore continued to 1919: well after the copies have drifted apart, ENERGY is still below both of them in 10 of 10 years. At 1/20° the nudge reaches half its full size within about 4 months, so the copies are a fair yardstick for nearly all of its 4 years (1910–1913). The 1/20° runs, the most expensive, were not continued beyond 1913.
 
 --8<-- "assets/coriolis-in-mom6/19_sec6_model-output-tasman-divergence.html"
 
@@ -606,7 +606,7 @@ So with realistic coastlines and sea floor the scheme does matter at 1/4°, unli
 
 !!! note "Cautions"
 
-    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently (it does: in the global 25 km test below the effect is much smaller). Two nudged copies give only a rough yardstick. The runs are short (1/4° 10 years, 1/10° 10 years, 1/20° 4 years); the deep ocean has barely begun to respond. Kinetic energy is one number; where and at what depth the difference sits is still to be looked at. And none of this says which scheme is closer to the real ocean.
+    The region is small and its edges are fixed by another model, which holds the large-scale flow in place; a global run could respond differently. In the global 25 km test below, the same box loses about as much kinetic energy as here, while the ocean as a whole loses much less. Two nudged copies give only a rough yardstick. The runs are short (1/4° 10 years, 1/10° 10 years, 1/20° 4 years); the deep ocean has barely begun to respond. Kinetic energy is one number; the global run suggests the loss here is below the surface, but its depth structure is still to be looked at. And none of this says which scheme is closer to the real ocean.
 
 ### The whole ocean at 25 km: global ACCESS-OM3 { #sec6-25km }
 
