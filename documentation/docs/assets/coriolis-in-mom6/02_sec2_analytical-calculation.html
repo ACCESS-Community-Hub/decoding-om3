@@ -1,0 +1,68 @@
+<div class="fig figsvg"><div class="mockbadge">Analytical calculation</div><p class="mockcap"><b>What this shows.</b> One steady eddy sits in the middle and never changes. A straight band of high \(q\) (gold) lies across the eddy and is carried round passively, without pushing back on the flow. That is the coffee-and-cream picture from the text: the big swirl stays the same size while the streaks get thinner. The swirl and the band are prescribed by formula; the chart on the right applies the two <a class="xref" href="#sec3">§3</a> methods to that state.</p><div class="casc">
+<svg viewBox="0 0 680 330" class="mk" role="img" aria-label="Animation: a swirl stirs a band of tracer into thinner streaks over a model grid; an inset shows one grid cell with q at its corners; a chart shows the net work done by the two section 3 methods on the drawn state: zero for multiply-then-average, not zero for average-then-multiply">
+<defs><clipPath id="cz"><rect x="345" y="30" width="150" height="150"/></clipPath><clipPath id="cm"><circle cx="160" cy="165" r="140"/></clipPath></defs>
+<circle class="mk-swirl" cx="160" cy="165" r="140"/>
+<g id="cgr"></g><path id="cband" class="mk-tracer" clip-path="url(#cm)"/>
+<rect id="czbox" class="mk-zoombox" width="0" height="0"/>
+<rect class="mk-cell" x="345" y="30" width="150" height="150"/>
+<g clip-path="url(#cz)"><path id="czband" class="mk-tracer"/></g>
+<rect class="mk-zcell" x="370" y="55" width="100" height="100"/>
+<text class="mk-t" x="420" y="110" text-anchor="middle">h</text>
+<rect class="mk-up" x="464" y="99" width="12" height="12"/><text class="mk-t" x="482" y="96">u</text>
+<polygon class="mk-vp" points="420,48 413,60 427,60"/><text class="mk-t" x="432" y="47">v</text>
+<g id="cq"></g>
+<text class="mk-h" x="345" y="200">one grid cell, laid out as in §1</text>
+<text id="cqtxt" class="mk-t" x="345" y="218"></text><text id="cqtxt2" class="mk-t" x="345" y="234"></text>
+<g id="cbars"></g>
+<text id="ctime" class="mk-h" x="20" y="22"></text>
+</svg>
+<div class="cctl"><button type="button" id="cplay">▶ play</button><input id="cslide" type="range" min="0" max="1000" value="0" aria-label="time"></div>
+<script>(function(){
+const S='http://www.w3.org/2000/svg',$=id=>document.getElementById(id),PH=42,cx=160,cy=165,R=140/1.12,N=10,g=280/N;
+const wind=(x,y,ph)=>{const r=Math.hypot(x,y),a=Math.atan2(y,x)+ph*Math.exp(-2.5*r*r);return[r*Math.cos(a),r*Math.sin(a)]};
+const inband=(X,Y,ph)=>{const r=Math.hypot(X,Y),a=Math.atan2(Y,X)-ph*Math.exp(-2.5*r*r);return Math.abs(r*Math.sin(a))<0.09&&r<1.12};
+let gr='';for(let i=0;i<=N;i++){const p=20+i*g;gr+=`<line class="mk-gridcell" x1="${p}" y1="25" x2="${p}" y2="305"/><line class="mk-gridcell" x1="20" y1="${p+5}" x2="300" y2="${p+5}"/>`}
+$('cgr').innerHTML=gr;
+const zc=[(20+6.5*g-cx)/R,(cy-(25+3.5*g))/R],zs=g*0.75/R; // zoom centre (model units) and half-size of the zoom window
+function band(ph,map){const pts=[];for(let k=0;k<=900;k++){const s=-1.12+2.24*k/900;pts.push(wind(s,0.09,ph))}
+ for(let k=900;k>=0;k--){const s=-1.12+2.24*k/900;pts.push(wind(s,-0.09,ph))}
+ return 'M'+pts.map(p=>map(p).map(v=>v.toFixed(1)).join(',')).join(' L')+' Z'}
+const big=p=>[cx+p[0]*R,cy-p[1]*R],zoom=p=>[420+(p[0]-zc[0])/zs*75,105-(p[1]-zc[1])/zs*75];
+function seen(ph){let m=0,m2=0,n=0;const c=100;for(let i=0;i<N;i++)for(let j=0;j<N;j++){let s=0;for(let a=0;a<4;a++)for(let b=0;b<4;b++){
+ const X=(20+(i+(a+.5)/4)*g-cx)/R,Y=(cy-(25+(j+(b+.5)/4)*g))/R;s+=inband(X,Y,ph)?1:0}s/=16;m+=s;m2+=s*s;n++}
+ m/=n;return (m2/n-m*m)}
+const M=20,dd=2.24/M;
+function work(ph){const h=[],ps=[],tr=(X,Y)=>inband(X,Y,ph)?1:0,P=(i,j)=>[((i%M)+M)%M,((j%M)+M)%M];
+ for(let j=0;j<M;j++){h.push([]);ps.push([]);for(let i=0;i<M;i++){const X=-1.12+(i+.5)*dd,Y=-1.12+(j+.5)*dd;
+  h[j].push(1-0.6*(tr(X-dd/4,Y-dd/4)+tr(X+dd/4,Y-dd/4)+tr(X-dd/4,Y+dd/4)+tr(X+dd/4,Y+dd/4))/4);
+  const x=-1.12+(i+1)*dd,y=-1.12+(j+1)*dd;ps[j].push(-Math.exp(-2.5*(x*x+y*y))/5)}}
+ const H=(i,j)=>{[i,j]=P(i,j);return h[j][i]},S=(i,j)=>{[i,j]=P(i,j);return ps[j][i]};
+ const uh=(I,j)=>-(S(I,j)-S(I,j-1))/dd*(H(I,j)+H(I+1,j))/2, vh=(i,J)=>(S(i,J)-S(i-1,J))/dd*(H(i,J)+H(i,J+1))/2;
+ const q=(I,J)=>4/(H(I,J)+H(I+1,J)+H(I,J+1)+H(I+1,J+1));
+ let we=0,wn=0,sc=0;for(let j=0;j<M;j++)for(let i=0;i<M;i++){const I=i,J=j;
+  const ue=.25*(q(I,J)*(vh(I,J)+vh(I+1,J))+q(I,J-1)*(vh(I,J-1)+vh(I+1,J-1))), un=.125*(q(I,J)+q(I,J-1))*(vh(I,J)+vh(I+1,J)+vh(I,J-1)+vh(I+1,J-1));
+  const ve=-.25*(q(I,J)*(uh(I,j)+uh(I,j+1))+q(I-1,J)*(uh(I-1,j)+uh(I-1,j+1))), vn=-.125*(q(I,J)+q(I-1,J))*(uh(I,j)+uh(I,j+1)+uh(I-1,j)+uh(I-1,j+1));
+  we+=uh(I,j)*ue+vh(i,J)*ve;wn+=uh(I,j)*un+vh(i,J)*vn;sc+=Math.abs(uh(I,j)*un)+Math.abs(vh(i,J)*vn)}
+ return [we/sc*100,wn/sc*100]}
+const WE=[],WT=[];for(let k=0;k<=60;k++){const w=work(PH*(k/60)**2);WE.push(w[0]);WT.push(w[1])}
+const wmax=Math.max(1e-9,...WT.map(Math.abs),...WE.map(Math.abs)),WY=v=>120-v/wmax*70;
+{let o='<text class="mk-h" x="520" y="34">net push by Coriolis</text><text class="mk-t" x="520" y="50">(true ocean: exactly 0)</text>'+`<text class="mk-t" x="525" y="54" text-anchor="end"></text><text class="mk-t" x="526" y="70">±${wmax.toFixed(2)} %</text>`+''+
+ '<line class="mk-grid" x1="530" y1="120" x2="670" y2="120"/><text class="mk-t" x="525" y="124" text-anchor="end">0</text>';
+ const pl=a=>'M'+a.map((v,k)=>(530+140*k/60).toFixed(1)+','+WY(v).toFixed(1)).join(' L');
+ o+=`<path class="mk-l m1" d="${pl(WE)}"/><path class="mk-l m2" d="${pl(WT)}"/><circle id="cdot" class="m2" r="4" cx="530" cy="120"/>`;
+ o+='<text class="mk-t" x="530" y="214">time →</text>'+
+  '<rect class="m1" x="520" y="232" width="12" height="4"/><text class="mk-t" x="538" y="238">energy: exactly 0</text>'+
+  '<rect class="m2" x="520" y="252" width="12" height="4"/><text class="mk-t" x="538" y="258">enstrophy: not 0</text>'+
+  '<text class="mk-t" x="520" y="284">For enstrophy the</text><text class="mk-t" x="520" y="300">roles swap (§3).</text>';
+ $('cbars').innerHTML=o}
+const z0=seen(0);
+function draw(f){const ph=PH*f*f;$('cband').setAttribute('d',band(ph,big));$('czband').setAttribute('d',band(ph,zoom));
+ const zb=big([zc[0]-zs,zc[1]+zs]);const zr=$('czbox');zr.setAttribute('x',zb[0]);zr.setAttribute('y',zb[1]);zr.setAttribute('width',2*zs*R);zr.setAttribute('height',2*zs*R);
+ let q='',hit=0;[[370,55],[470,55],[370,155],[470,155]].forEach(([x,y])=>{const X=zc[0]+(x-420)/75*zs,Y=zc[1]-(y-105)/75*zs,b=inband(X,Y,ph);hit+=b;
+  q+=`<circle class="${b?'mk-qpick':'mk-qoff'}" cx="${x}" cy="${y}" r="8"/>`});$('cq').innerHTML=q;
+ $('cqtxt').textContent=hit==0||hit==4?'all four corner q agree:':hit+' of 4 corners in a streak:';$('cqtxt2').textContent=hit==0||hit==4?'averaging is harmless':'the average blurs it';
+ $('cdot').setAttribute('cx',(530+140*f).toFixed(1));$('cdot').setAttribute('cy',WY(WT[Math.round(f*60)]).toFixed(1));$('ctime').textContent=f<0.02?'start':(f<0.98?'stirring…':'streaks reach grid size');$('cslide').value=Math.round(f*1000)}
+let t=0,run=null;const step=()=>{t=Math.min(1,t+0.004);draw(t);if(t<1)run=requestAnimationFrame(step);else{run=null;$('cplay').textContent='↺ replay'}};
+$('cplay').onclick=()=>{if(run){cancelAnimationFrame(run);run=null;$('cplay').textContent='▶ play'}else{if(t>=1)t=0;$('cplay').textContent='❚❚ pause';run=requestAnimationFrame(step)}};
+$('cslide').oninput=e=>{if(run){cancelAnimationFrame(run);run=null;$('cplay').textContent='▶ play'}t=e.target.value/1000;draw(t)};
+draw(0)})();</script></div><p class="mockcap">The swirl spins faster near its centre, so it winds the gold band of high \(q\) into a spiral. Drag the slider or press play. The dashed square on the left is the cell enlarged on the right: once streaks are thinner than a cell, the four corner values of \(q\) that every scheme averages no longer describe them. The chart applies the two <a class="xref" href="#sec3">§3</a> methods to the drawn state (a 20 × 20 wrap-round grid, layer thinner inside the gold band, so \(q\) is higher there) and adds up the work each does on the flow, as a share of the total push. Multiply-then-average gives zero to rounding at every frame; average-then-multiply does not.</p><details class="cdet"><summary>What is being computed</summary><ul><li><b>The swirl.</b> A fixed eddy turns each point by an angle φ·exp(−2.5 r²), so it turns fastest at the centre; φ grows as 42 t² while the slider runs from t = 0 to 1. Lengths are scaled so the circle has radius 1.12.</li><li><b>The band.</b> It starts as the strip |y| &lt; 0.09 and is carried passively by that turning. Nothing feeds back on the flow.</li><li><b>The chart’s grid.</b> A 20 × 20 wrap-round grid. Thickness h = 1 − 0.6 × (share of the cell inside the band). Streamfunction ψ = −exp(−2.5 r²)/5 at the corners.</li><li><b>Transports.</b> uh = −(∂ψ/∂y) × (mean h of the two cells beside the face), vh = (∂ψ/∂x) × (mean h).</li><li><b>Corner q.</b> q = 1 / (mean of the four surrounding h): that is f/h with f = 1. Relative vorticity ζ is left out.</li><li><b>The two methods.</b> Multiply then average: CAu = ¼[q(I,J)(vh(i,J)+vh(i+1,J)) + q(I,J−1)(vh(i,J−1)+vh(i+1,J−1))], and the mirror image for CAv with uh and a minus sign. Average then multiply: CAu = ⅛(q(I,J)+q(I,J−1)) × (sum of the four vh), likewise for CAv.</li><li><b>Plotted.</b> Net work Σ(uh·CAu + vh·CAv) over the grid, divided by Σ(|uh·CAu| + |vh·CAv|) for average-then-multiply, as a percentage, at 61 values of φ.</li></ul></details></div>
