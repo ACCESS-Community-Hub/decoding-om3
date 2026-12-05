@@ -196,7 +196,7 @@ def start_box(h0):
             'corner. Blue arrows: the northward transport \\(v h\\) through each face (m² s⁻¹), with \\(h\\) the mean of the two '
             'cells either side (e.g. 0.1 m/s × 900 m = 90); arrow length is proportional to it, since \\(v\\) is 0.1 m/s everywhere. '
             'One face of each value is labelled, plus the four beside the worked point.</p>'
-            '<p class="src">Thickness written by <code>toy/make_toy.py</code> and read back here from the model\'s input file '
+            '<p class="src">Thickness written by <code>input/make_inputs.py</code> (toy-8x8 branch of mom6-coriolis-configs) and read back here from the model\'s input file '
             '<code>h_ic.nc</code>; the sea-floor file holds the same array. Velocity and \\(f\\) are set in <code>MOM_override</code> '
             '(<code>VELOCITY_CONFIG = "uniform"</code>, <code>INITIAL_V_CONST = 0.1</code>, <code>F_0 = 1.0E-04</code>, '
             '<code>BETA = 0.0</code>). Drawn by <code>scripts/toy_section.py</code>.</p></div>')

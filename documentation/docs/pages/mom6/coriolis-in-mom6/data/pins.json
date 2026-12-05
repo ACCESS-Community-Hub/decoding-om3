@@ -95,9 +95,9 @@
   {
    "file": "src/core/MOM_CoriolisAdv.F90",
    "start": 1453,
-   "end": 1880,
-   "what": "fac_fn and the WENO reconstructions",
-   "sha256": "5b8832b5dc6ad5803f9c9c6b8055db21924bb98c3804c66d40ff38d1e31e634b"
+   "end": 1883,
+   "what": "fac_fn and the WENO reconstructions (to the end of the 7th-order routine)",
+   "sha256": "91e3efc2eb2d4cbafd781e90780557b986d507098a7d9d8a87b9045d2ca67c55"
   },
   {
    "file": "src/core/MOM_CoriolisAdv.F90",
@@ -126,6 +126,62 @@
    "end": 480,
    "what": "unsplit last stage: h_av and the Coriolis call",
    "sha256": "cc1fe47aa9a9ac953493e1a86485adee8336d0fc622c29dce6091c0733c29b3d"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 140,
+   "end": 152,
+   "what": "CorAdCalc declaration (CAu, CAv, uh, vh)",
+   "sha256": "c63b320e9c10c562bd3123e8597551ba4282625aa1ce24cd83e1373df41bc34d"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 565,
+   "end": 575,
+   "what": "ARAKAWA_HSU90 weights a,b,c,d",
+   "sha256": "4fbe2f175c295be21620aa85a3b2233c64b240f341c2bdf05241f1775e61541e"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 585,
+   "end": 630,
+   "what": "ARAKAWA_LAMB_BLEND weights",
+   "sha256": "aead0a40ba6b959428e6fea1ac2d38912ee4da9a29a78d2eead2330b001ac53b"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 726,
+   "end": 727,
+   "what": "ARAKAWA_HSU90 / LAMB CAu",
+   "sha256": "41736e1da81f322d833164fe04d45e757c7b8f0de601942f357b99186fca42c2"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 953,
+   "end": 956,
+   "what": "ARAKAWA_HSU90 / LAMB CAv",
+   "sha256": "a4ee2da3e52212aa0af1c7ac9ea31140bf99fa40786d441d842021a995177592"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 1111,
+   "end": 1112,
+   "what": "Arakawa & Lamb extra CAv terms",
+   "sha256": "82de525ca94a90b9942adf0ec8e83c5d087543a3cbab1baae370ccd7c2ada0de"
+  },
+  {
+   "file": "src/core/MOM_barotropic.F90",
+   "start": 3542,
+   "end": 3544,
+   "what": "barotropic Coriolis on the change in barotropic velocity (minus Cor_ref_u)",
+   "sha256": "3724febd954ffab448d27eab7055d4d5d82ab4f4a79c3b971b579ce70ccb4424"
+  },
+  {
+   "file": "src/parameterizations/lateral/MOM_hor_visc.F90",
+   "start": 2590,
+   "end": 2598,
+   "what": "BOUND_CORIOLIS_BIHARM defaults to BOUND_CORIOLIS when SMAGORINSKY_AH",
+   "sha256": "83640be04280817e3250551ee018ce3918d79f51873c9e0d7d256f55127f19a5"
   }
  ]
 }

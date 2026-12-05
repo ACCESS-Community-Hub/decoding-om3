@@ -1,7 +1,8 @@
 """Compare the ANU-TUB branches (ENSTRO control, ENERGY, ENSTRO + 1e-6 degC noise) from ocean.stats.nc.
 
 Usage: HDF5_USE_FILE_LOCKING=FALSE python tub_compare.py   (runs found through paths.py)
-Prints, per model year: mean total KE (J) per branch and % difference from the ENSTRO control,
+Prints, per model year: mean whole-domain kinetic energy (J, sum of the layers' KE; not En, which adds the
+available potential energy) per branch and % difference from the ENSTRO control,
 then KE by depth band (z* layer target depths) for the latest complete year present in all three.
 Writes ../data/tub_compare.json. Only reads small ocean.stats.nc files, so it is quick.
 """
@@ -24,8 +25,8 @@ def load(exp):
             continue
         with netCDF4.Dataset(f) as s:
             t = np.asarray(s["Time"][:])          # days since model start
-            en = np.asarray(s["En"][:])           # total KE, J
             ke = np.asarray(s["KE"][:])           # (time, layer), J
+            en = ke.sum(1)                        # whole-domain KE, J (ocean.stats En would add APE)
             z = np.asarray(s["Layer"][:])         # z* target depth, m
         out[d.name] = dict(year=int(t[-1] // 365), en=en[1:].mean(), ke=ke[1:].mean(0), z=z)
     return out
@@ -34,7 +35,7 @@ def load(exp):
 data = {k: load(v) for k, v in RUNS.items()}
 common = sorted(set.intersection(*(set(d) for d in data.values())))
 res = {"years": [], "bands": {}}
-print(f"{'output':10}{'model yr':>9}" + "".join(f"{k:>16}" for k in RUNS) + "   (mean En, J; % vs ENSTRO)")
+print(f"{'output':10}{'model yr':>9}" + "".join(f"{k:>16}" for k in RUNS) + "   (mean KE, J; % vs ENSTRO)")
 for o in common:
     c = data["ENSTRO"][o]["en"]
     row = {k: data[k][o]["en"] for k in RUNS}

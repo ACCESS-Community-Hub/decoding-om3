@@ -45,23 +45,23 @@ def section():
     e, n = J["band_pct"]["ENERGY"], J["band_pct"]["ENSTRO+noise"]
     rng = lambda v: f"{min(v):+.1f} to {max(v):+.1f} %"
     how = ("ANU-TUB, an idealised 0.25° Mercator sector configuration of MOM6 (160 × 800 points, 75 levels; clone at e413708, same grid spacing as the 25 km ACCESS-OM3), "
-           "run with the released executable access-om3/2026.05.004, z* coordinate, on Gadi. One spin-up of five years from rest "
+           "run with the released executable access-om3/2026.05.004, z* coordinate, on Gadi. One run of five years from rest "
            "with ENSTRO, then three branches of three years each: ENSTRO; ENERGY (one <code>#override CORIOLIS_SCHEME</code> line); and ENSTRO "
            "restarted from a temperature field with random noise of 10⁻⁶ °C added (<code>experiment-generator/scripts/perturb_restart.py</code> in <a href=\"https://github.com/chrisb13/mom6-coriolis-configs\">mom6-coriolis-configs</a>, seed 17112026). "
            "Kinetic energy is the yearly mean of MOM6's <code>KE</code> in <code>ocean.stats</code>, summed over the layers whose target "
            "depth falls in each band. Numbers from <code>scripts/tub_bands_by_year.py</code>; drawn by <code>scripts/tub025.py</code>.")
     fig = (f'<div class="fig figsvg"><div class="mockbadge realbadge">Model output · ANU-TUB 0.25°, Gadi, 17–18 Nov</div>'
            f'{figure()}<p class="mockcap">ENERGY dots should be read against the shaded range: the nudged copy shows how far '
-           f'two runs with the same scheme drift apart by chance. Only between 200 m and 1 km does ENERGY sit outside that '
-           f'range in every year.</p>'
+           f'two runs with the same scheme drift apart by chance. Only between 200 m and 1 km is ENERGY on the same side of '
+           f'ENSTRO in every year and outside that range.</p>'
            f'<details class="cdet"><summary>How this was made</summary><p>{how}</p></details></div>')
-    return f'''<h3 id="sec6-tub">An idealised basin: ANU-TUB at 0.25°</h3>
+    return rf'''<h3 id="sec6-tub">An idealised basin: ANU-TUB at 0.25°</h3>
 <p>A 0.25° global run costs too much for a quick test, so this one uses ANU-TUB: an idealised ocean in a 40°-wide basin running from 70°S to 70°N, with an Antarctic-like shelf in the south, a channel like Drake Passage, steady winds and surface temperature set by latitude. Its grid is 0.25°, the same as the 25 km ACCESS-OM3.</p>
 <p>Eddies bring a complication: they are chaotic. A change too small to matter grows until the eddies are in different places. So before asking whether the scheme matters, we need a yardstick for chance.</p>
-<p>The test: spin up ANU-TUB for five years with ENSTRO. Then run three copies for three more years: one unchanged, one switched to ENERGY, and one unchanged except that its temperature is nudged by a millionth of a degree. The nudged copy changes nothing physical. Whatever difference it shows from the unchanged run is chance, and a scheme effect has to be bigger than that to count.</p>
+<p>The test: run ANU-TUB from rest for five years with ENSTRO. Then run three copies for three more years: one unchanged, one switched to ENERGY, and one unchanged except that its temperature is nudged by a millionth of a degree. The nudged copy changes nothing physical. Whatever difference it shows from the unchanged run is chance, and a scheme effect has to be bigger than that to count.</p>
 <p>For the ocean as a whole, it is not. Total kinetic energy with ENERGY differs from ENSTRO by {rng(te)} across the three years, and the nudged copy differs by {rng(tn)}. The two are the same size.</p>
-<p>By depth, one band stands out (figure). Between 200 m and 1 km, ENERGY has less kinetic energy than ENSTRO in all three years ({", ".join(f"{v:+.1f}" for v in e[1])} %), while the nudged copy stays within {max(abs(v) for v in n[1]):.1f} %. Below 3 km, ENERGY was about {e[3][0]:.0f} % higher in the first two years, but by the third year the difference had gone.</p>
+<p>By depth, one band stands out (figure). Between 200 m and 1 km, ENERGY has less kinetic energy than ENSTRO in all three years ({", ".join(f"{v:+.1f}" for v in e[1])} %), while the nudged copy stays within {max(abs(v) for v in n[1]):.1f} %. Near the surface ENERGY is slightly higher in all three years ({min(e[0]):+.1f} to {max(e[0]):+.1f} %); below 1 km it is above ENSTRO in some years and below in others: below 3 km it was {e[3][0]:.0f}–{e[3][1]:.0f} % higher in the first two years, but by the third year the difference had gone.</p>
 {fig}
 <p>So over the whole basin the scheme makes no difference larger than chance; what remains is a small loss, a few per cent, at intermediate depths. ANU-TUB has simpler coastlines and sea floor than the real ocean, and no sea ice or rivers. Over steep, realistic sea floor the schemes may differ more (see <a href="#sec3">§3</a>: they differ where \(q\) changes sharply from corner to corner), so the next tests use realistic ACCESS-OM3 configurations.</p>
-<div class="note"><b>Cautions.</b> ANU-TUB is a simplified basin, not ACCESS-OM3; the global 25 km ACCESS-OM3 runs <a href="#sec6-25km">below</a> test the real configuration. There is only one nudged copy, so the yardstick is rough; two or three more would show whether the 200 m–1 km gap is real. The spin-up was short: kinetic energy was still rising when the branches started, so the deep ocean is far from settled. And these runs say nothing about which scheme is closer to the real ocean.</div>
+<div class="note"><b>Cautions.</b> ANU-TUB is a simplified basin, not ACCESS-OM3; the global 25 km ACCESS-OM3 runs <a href="#sec6-25km">below</a> test the real configuration. There is only one nudged copy, so the yardstick is rough; two or three more would show whether the 200 m–1 km gap is real. It was not spun up: kinetic energy grew about thirtyfold over the five years from rest and was still growing by 14–52 % a year during the branches, so the deep ocean is far from settled. And these runs say nothing about which scheme is closer to the real ocean.</div>
 '''

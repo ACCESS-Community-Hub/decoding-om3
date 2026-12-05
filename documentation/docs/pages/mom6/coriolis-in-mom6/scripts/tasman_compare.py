@@ -5,18 +5,22 @@ paths.TASMAN_ARCHIVE as tasman_ryf_<res>-{enstro,energy,noise1,noise2}. All four
 spin-up (1 Jan 1910); noise1/2 add N(0, 1e-6 degC) to the restart's temperature (seeds 1, 2). Where they exist
 (1/4° only) two more schemes are read from the same restart: lamb81 (ARAKAWA_LAMB81) and weno5 (WENOVI5TH_PV_ENSTRO).
 
-Reads per member: ocean.stats (whole-domain kinetic energy En, all depths, every model day) and the daily surface
+Reads per member: ocean.stats.nc (kinetic energy of each layer, KE, every model day; not En, which adds the available
+potential energy) and the daily surface
 fields ssh, ssu, ssv (streamed month by month, so 1/20° fits in a few GB). Writes ../data/tasman/<res>.json with
   years                 complete model years present in all members
-  En, eke, mke          per member, per year: domain mean of full-depth KE (En), surface EKE (daily deviations
-                        from that year's mean) and surface MKE (from that year's mean flow), m2 s-2
-  En_day                (only when lamb81/weno5 exist) per member, En at the end of each of the first 365 days
+  KE                    per member, per year: whole-domain kinetic energy, all depths (J, sum of ocean.stats.nc KE)
+  KE_band               per member, per year, per depth band (kestats.BANDS): kinetic energy (J)
+  eke, mke              per member, per year: area mean of surface EKE (daily deviations from that year's mean) and
+                        surface MKE (from that year's mean flow), m2 s-2
+  KE_day                (only when lamb81/weno5 exist) per member, whole-domain KE at each of the first 365 days
   rms_ssh               area-weighted RMS difference of daily SSH (cm) between member pairs, every 5th day
   maps                  area-weighted RMS difference of time-mean SSH (cm, area mean removed) and of surface EKE
                         maps (m2 s-2) between pairs, over all years and over the last two
 and, with --quicklook DIR, maps of mean EKE and SSH differences as PNG (not used by the page).
 
-Usage: HDF5_USE_FILE_LOCKING=FALSE python tasman_compare.py [4th 10th 20th] [--quicklook DIR]
+Usage: HDF5_USE_FILE_LOCKING=FALSE python tasman_compare.py [4th 10th 20th] [--quicklook DIR] [--stats-only]
+--stats-only refreshes only KE, KE_band and KE_day in an existing <res>.json (seconds, no surface fields read).
 """
 import argparse, glob, json, re, sys
 from pathlib import Path
@@ -24,6 +28,7 @@ import numpy as np
 import netCDF4 as nc
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths
+import kestats
 
 BASE = ["enstro", "energy", "noise1", "noise2"]
 EXTRA = ["lamb81", "weno5"]          # other schemes, read only if archived (1/4°)
@@ -41,24 +46,33 @@ def files(expt, kind):
     return d
 
 
-def en_first_year(expt):
-    """ocean.stats En at the end of each of the first 365 days after the branch (day 0 = the branch state)."""
-    e = [float(p[3].split()[1]) for p in (l.split(",") for l in open(paths.TASMAN_ARCHIVE / expt / "output000/ocean.stats").read().splitlines())
-         if len(p) > 3 and p[3].split()[:1] == ["En"]]
-    return e[:366]
+def ke_stats(expt, years, first_year=False):
+    """Whole-domain KE and KE by depth band per year (J), and optionally the first 365 days (kestats)."""
+    f = kestats.stats_files(paths.TASMAN_ARCHIVE / expt)
+    by = kestats.by_year(f, DAY0)
+    out = dict(KE=[by[int(y)][0] for y in years], KE_band=[by[int(y)][1] for y in years])
+    if first_year:
+        out["KE_day"] = kestats.first_days(f)
+    return out
 
 
-def en_by_year(expt):
-    """Annual mean of ocean.stats En; a stamp at the end of day k belongs to the year containing day k."""
-    day = {}
-    for f in sorted(glob.glob(str(paths.TASMAN_ARCHIVE / expt / "output*/ocean.stats"))):
-        for l in open(f).read().splitlines():
-            p = l.split(",")
-            if len(p) > 3 and p[3].split()[:1] == ["En"]:     # data lines only (header lines, if any, are skipped)
-                day[float(p[1])] = float(p[3].split()[1])
-    k = np.array(sorted(day)); e = np.array([day[x] for x in k])
-    yr = (np.floor((k - DAY0 - 1e-6) / 365) + 1900).astype(int)
-    return {int(y): float(e[yr == y].mean()) for y in set(yr) if (yr == y).sum() >= 365}
+def stats_only(res):
+    """Refresh the ocean.stats-derived entries of an existing <res>.json."""
+    J = json.loads((OUT / f"{res}.json").read_text())
+    J.setdefault("members", [m for m in BASE + EXTRA if m in J["eke"]])
+    extra = any(m in EXTRA for m in J["members"])
+    for k in ("En", "En_day"):
+        J.pop(k, None)
+    J["KE"], J["KE_band"] = {}, {"bands": kestats.BAND_NAMES}
+    if extra:
+        J["KE_day"] = {}
+    for m in J["members"]:
+        st = ke_stats(f"tasman_ryf_{res}-{m}", J["years"], extra)
+        J["KE"][m] = st["KE"]; J["KE_band"][m] = st["KE_band"]
+        if extra:
+            J["KE_day"][m] = st["KE_day"]
+    (OUT / f"{res}.json").write_text(json.dumps(J, indent=1))
+    print("refreshed KE in", OUT / f"{res}.json")
 
 
 def read(f, v):
@@ -110,14 +124,16 @@ def analyse(res, quicklook=None):
         n = d["n"]; mu, mv = d["u"] / n, d["v"] / n
         ann[(m, y)] = dict(ssh=d["ssh"] / n, eke=0.5 * (d["u2"] / n - mu ** 2 + d["v2"] / n - mv ** 2),
                            mke=0.5 * (mu ** 2 + mv ** 2))
-    en = {m: en_by_year(ex[m]) for m in MEM}
-    out = {"res": res, "members": MEM, "years": [int(y) for y in years], "En": {}, "eke": {}, "mke": {}, "maps": {},
+    extra = any(m in EXTRA for m in MEM)
+    st = {m: ke_stats(ex[m], years, extra) for m in MEM}
+    out = {"res": res, "members": MEM, "years": [int(y) for y in years], "KE": {}, "KE_band": {"bands": kestats.BAND_NAMES},
+           "eke": {}, "mke": {}, "maps": {},
            "rms_ssh": {"day": [round(x - days[0], 1) for x in days[::5]],
                        **{k: [round(100 * x, 4) for x in v[::5]] for k, v in rms.items()}}}
-    if any(m in EXTRA for m in MEM):                 # how fast the other schemes' gap opens (first year, daily)
-        out["En_day"] = {m: en_first_year(ex[m]) for m in MEM}
+    if extra:                                        # how fast the other schemes' gap opens (first year, daily)
+        out["KE_day"] = {m: st[m]["KE_day"] for m in MEM}
     for m in MEM:
-        out["En"][m] = [en[m][int(y)] for y in years]
+        out["KE"][m] = st[m]["KE"]; out["KE_band"][m] = st[m]["KE_band"]
         for k in ("eke", "mke"):
             out[k][m] = [wmean(ann[(m, y)][k]) for y in years]
     for wn, wy in [("all", years), ("last2", years[-2:])]:
@@ -157,6 +173,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("res", nargs="*", default=["4th", "10th", "20th"])
     ap.add_argument("--quicklook")
+    ap.add_argument("--stats-only", action="store_true")
     a = ap.parse_args()
     for r in a.res:
-        analyse(r, a.quicklook)
+        stats_only(r) if a.stats_only else analyse(r, a.quicklook)

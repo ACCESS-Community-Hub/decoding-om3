@@ -29,15 +29,15 @@ end Continuous
 
 /-! ## The C-grid: MOM6's `MOM_CoriolisAdv.F90`
 
-Uniform periodic 3×3 grid, `dx = dy = 1`.  `q I J` lives at cell corners,
+Uniform periodic 8×8 grid (the size of the tiny ocean in §3), `dx = dy = 1`.  `q I J` lives at cell corners,
 `uh I j` on east faces, `vh i J` on north faces — MOM6's index convention.
 `CAu4 = 4·CAu` and `CAv4 = 4·CAv` avoid fractions. -/
 section CGrid
 variable {α : Type} [CommRing α]
 
-abbrev Idx := Fin 3
-def sum3 (g : Idx → α) : α := g 0 + g 1 + g 2
-def gridSum (g : Idx → Idx → α) : α := sum3 fun i => sum3 fun j => g i j
+abbrev Idx := Fin 8
+def sum8 (g : Idx → α) : α := g 0 + g 1 + g 2 + g 3 + g 4 + g 5 + g 6 + g 7
+def gridSum (g : Idx → Idx → α) : α := sum8 fun i => sum8 fun j => g i j
 
 /-- `SADOURNY75_ENERGY`, lines 711–713 of MOM_CoriolisAdv.F90 (×4). -/
 def CAu4_energy (q vh : Idx → Idx → α) (I j : Idx) : α :=
@@ -69,14 +69,14 @@ theorem corner_cancels (q uS uN vW vE : α) :
 potential vorticity field `q` and *any* transports. -/
 theorem sadourny_energy_conserves (q uh vh : Idx → Idx → α) :
     keTendency uh vh (CAu4_energy q vh) (CAv4_energy q uh) = 0 := by
-  simp [keTendency, gridSum, sum3, CAu4_energy, CAv4_energy]
+  simp [keTendency, gridSum, sum8, CAu4_energy, CAv4_energy]
   grind
 
 /-- Claim 6.  `SADOURNY75_ENSTRO` (the OM3 25 km choice) conserves energy
 when `q` is uniform … -/
 theorem sadourny_enstro_conserves_if_q_uniform (q₀ : α) (uh vh : Idx → Idx → α) :
     keTendency uh vh (CAu8_enstro (fun _ _ => q₀) vh) (CAv8_enstro (fun _ _ => q₀) uh) = 0 := by
-  simp [keTendency, gridSum, sum3, CAu8_enstro, CAv8_enstro]
+  simp [keTendency, gridSum, sum8, CAu8_enstro, CAv8_enstro]
   grind
 end CGrid
 
@@ -86,7 +86,7 @@ theorem sadourny_enstro_does_not_conserve_energy :
       keTendency uh vh (CAu8_enstro q vh) (CAv8_enstro q uh) ≠ 0 :=
   ⟨fun I J => if I = 0 ∧ J = 0 then 1 else 0,
    fun I j => if I = 0 ∧ j = 0 then 1 else 0,
-   fun i J => if i = 0 ∧ J = 2 then 1 else 0, by decide⟩
+   fun i J => if i = 0 ∧ J = 7 then 1 else 0, by decide⟩
 
 #print axioms sadourny_energy_conserves
 #print axioms sadourny_enstro_does_not_conserve_energy
@@ -126,7 +126,7 @@ def enstrophyTendency_energy (q uh vh : Idx → Idx → α) : α :=
 potential vorticity and any transports. -/
 theorem sadourny_enstro_conserves_enstrophy (q uh vh : Idx → Idx → α) :
     enstrophyTendency_enstro q uh vh = 0 := by
-  simp [enstrophyTendency_enstro, gridSum, sum3, curl, sum4dh, dh, CAu8_enstro, CAv8_enstro]
+  simp [enstrophyTendency_enstro, gridSum, sum8, curl, sum4dh, dh, CAu8_enstro, CAv8_enstro]
   grind
 end Enstrophy
 

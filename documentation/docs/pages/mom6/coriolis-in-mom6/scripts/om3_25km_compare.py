@@ -7,7 +7,9 @@ N(0, 1e-6 degC) to the restart's temperature (seeds 1, 2). A one-month rerun of 
 original bit for bit (ocean.stats and the January diagnostics), so differences are due to the branch change alone.
 
 These runs do not save daily SSH or surface velocity, so the measures differ from tasman_compare.py:
-  En      yearly mean of ocean.stats En (global kinetic energy per unit mass, all depths, m2 s-2)
+  KE      yearly mean of whole-ocean kinetic energy, all depths (J, sum over layers of ocean.stats.nc KE; not En,
+          which adds the available potential energy)
+  KE_band the same by depth band (kestats.BANDS)
   ske     yearly area mean of 0.5 * speed**2 from the daily surface speed (surface kinetic energy, m2 s-2)
   sshvar  yearly area mean of SSH variance about that year's mean, mean(zossq) - mean(zos)**2 from monthly
           zos and zossq (cm2): within-month plus month-to-month variability, mostly eddies
@@ -15,7 +17,8 @@ These runs do not save daily SSH or surface velocity, so the measures differ fro
   maps    area-weighted RMS difference of time-mean SSH (cm, area mean removed) and of SSH std (cm) between pairs
 Writes ../data/om3_25km.json. With --quicklook DIR also maps of the differences as PNG (not used by the page).
 
-Usage: HDF5_USE_FILE_LOCKING=FALSE python om3_25km_compare.py [--quicklook DIR]
+Usage: HDF5_USE_FILE_LOCKING=FALSE python om3_25km_compare.py [--quicklook DIR] [--stats-only]
+--stats-only refreshes only KE and KE_band in an existing ../data/om3_25km.json (seconds).
 Reads about 2.5 GB per member and year (daily speed); run it in a batch job.
 """
 import argparse, glob, json, sys
@@ -24,6 +27,7 @@ import numpy as np
 import netCDF4 as nc
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths
+import kestats
 
 MEM = ["enstro", "energy", "noise1", "noise2"]
 PAIRS = [("energy", "enstro"), ("noise1", "enstro"), ("noise2", "enstro"), ("noise1", "noise2"),
@@ -47,11 +51,25 @@ def complete(m, y):
         and (outdir(m, y) / "ocean.stats").exists()
 
 
-def en_year(m, y):
-    """Mean of ocean.stats En over the segment (one model year per segment)."""
-    e = [float(p[3].split()[1]) for p in (l.split(",") for l in open(outdir(m, y) / "ocean.stats").read().splitlines())
-         if len(p) > 3 and p[3].split()[:1] == ["En"]]
-    return float(np.mean(e[1:]))       # first line is the initial state (end of the previous year)
+def ke_year(m, y):
+    """Whole-ocean KE and KE by depth band, yearly mean over the segment (one model year per segment; the first stamp,
+    the state at the end of the previous year, is left out by kestats.by_year)."""
+    by = kestats.by_year([outdir(m, y) / "ocean.stats.nc"], kestats_day0)
+    return by[y]
+
+
+kestats_day0 = 693135            # 1900-01-01 in the model's no-leap day count
+
+
+def stats_only():
+    J = json.loads((paths.DATA / "om3_25km.json").read_text())
+    J.pop("En", None)
+    J["KE"] = {m: [] for m in MEM}; J["KE_band"] = {"bands": kestats.BAND_NAMES, **{m: [] for m in MEM}}
+    for y in J["years"]:
+        for m in MEM:
+            t, b = ke_year(m, y); J["KE"][m].append(t); J["KE_band"][m].append(b)
+    (paths.DATA / "om3_25km.json").write_text(json.dumps(J, indent=1))
+    print("refreshed KE in", paths.DATA / "om3_25km.json")
 
 
 def var(path, v, t=None):
@@ -76,12 +94,13 @@ def analyse(quicklook=None):
         if demean: x = x - wmean(x)
         return float(np.sqrt((x * x * W).sum()))
 
-    out = {"years": years, "members": MEM, "En": {m: [] for m in MEM}, "ske": {m: [] for m in MEM},
+    out = {"years": years, "members": MEM, "KE": {m: [] for m in MEM},
+           "KE_band": {"bands": kestats.BAND_NAMES, **{m: [] for m in MEM}}, "ske": {m: [] for m in MEM},
            "sshvar": {m: [] for m in MEM}, "rms_sst": {"day": [], **{f"{p}-{q}": [] for p, q in PAIRS}}, "maps": {}}
     zm = {m: [] for m in MEM}; zs = {m: [] for m in MEM}       # yearly mean SSH and SSH std maps
     for i, y in enumerate(years):
         for m in MEM:
-            out["En"][m].append(en_year(m, y))
+            t, b = ke_year(m, y); out["KE"][m].append(t); out["KE_band"][m].append(b)
             zos = var(f(m, y, "zos.1mon.mean"), "zos"); zsq = var(f(m, y, "zossq.1mon.mean"), "zossq")
             mz = zos.mean(0); vz = np.maximum(zsq.mean(0) - mz ** 2, 0) * wet
             zm[m].append(mz); zs[m].append(np.sqrt(vz))
@@ -137,4 +156,6 @@ def analyse(quicklook=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--quicklook")
-    analyse(ap.parse_args().quicklook)
+    ap.add_argument("--stats-only", action="store_true")
+    a = ap.parse_args()
+    stats_only() if a.stats_only else analyse(a.quicklook)

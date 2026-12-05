@@ -88,6 +88,9 @@ FIGS = {  # published id -> function returning that figure's HTML
     "18_sec6_model-output-tasman-ke-by-res": lambda: blocks(__import__("tasman").section())[0],
     "19_sec6_model-output-tasman-divergence": lambda: blocks(__import__("tasman").section())[1],
     "20_sec6_model-output-om3-25km-global": _first(lambda: __import__("om3_25km").section()),
+    "21_sec2_figt": _figt(lambda: __import__("column").svg()),
+    "22_sec6_model-output-om3-25km-regional": lambda: __import__("om3_25km").regional_section(),
+    "23_sec6_model-output-om3-25km-ssh-obs": lambda: __import__("om3_25km").ssh_section(),
 }
 
 

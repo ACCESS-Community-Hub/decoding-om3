@@ -5,16 +5,17 @@ Same runs as om3_25km_compare.py. Two steps:
   maps   per member and year, three annual-mean maps on the model grid, saved as MAPDIR/<member>_<year>.npz:
            kez   whole-depth kinetic energy, sum over z of KE * thkcello from monthly KE+z and thkcello+z (m3 s-2).
                  MOM6's KE diagnostic is averaged online over every time step, so it includes the eddies; this is the
-                 map behind ocean.stats En (per unit mass). Built from monthly KE and thickness, its global change
-                 comes out a little larger than En's (-2.0 to -1.5 % against -1.4 to -1.1 %), so use it for where the
-                 change is rather than its exact size.
+                 map behind the KE in ocean.stats.nc (whose En adds the available potential energy). Its global
+                 change (-2.0 to -1.5 %) matches the sum of ocean.stats.nc KE.
            ske   surface kinetic energy, 0.5 * mean(speed**2) from the daily surface speed (m2 s-2)
            eke   surface eddy kinetic energy, ske - 0.5 * |annual-mean surface velocity|**2, the velocity from the top
                  level of monthly uo+z, vo+z averaged onto h points (m2 s-2). Daily deviations about the year's mean, as
                  in tasman_compare.py (which had daily u, v; here the mean-flow part comes from monthly means).
   stats  area means of each map over named regions, per member and year, and percentages against ENSTRO; also an
          "eddy-rich" region = the 10 % of ocean area with the highest ENSTRO surface EKE (1920-1924 mean).
-         Writes ../data/om3_25km_regional.json. --quicklook DIR also writes maps of the ENERGY - ENSTRO difference.
+         Writes ../data/om3_25km_regional.json, and ../data/om3_25km_regional_map.json: each branch against ENSTRO on
+         2-degree cells, 1922-1924 (the map in figure 22, drawn by om3_25km.py). --quicklook DIR also writes PNG maps
+         of the ENERGY - ENSTRO difference.
 
 Usage: HDF5_USE_FILE_LOCKING=FALSE python om3_25km_regional.py maps MAPDIR [--procs 3]
        python om3_25km_regional.py stats MAPDIR [--quicklook DIR]
@@ -104,6 +105,44 @@ def grid():
     return lon, lat, area * wet, wet
 
 
+MAP_DEG = 2                 # cell size of the map drawn on the page (figure 22)
+MAP_YEARS = YEARS[2:]       # 1922-1924: the nudged copies take ~1.7 years to drift apart, so earlier years understate chance
+
+
+def coarse_map(M, lon, lat, A):
+    """Whole-depth kinetic energy of each branch against ENSTRO, % per MAP_DEG-degree cell (area sums of the
+    MAP_YEARS-mean maps, binned by cell-centre lon/lat), -> ../data/om3_25km_regional_map.json. Land: null."""
+    nj, ni = 180 // MAP_DEG, 360 // MAP_DEG
+    ok = (A > 0) & np.isfinite(lon) & np.isfinite(lat)
+    j = np.clip(((np.nan_to_num(lat) + 90) // MAP_DEG).astype(int), 0, nj - 1)
+    i = np.clip((np.nan_to_num(lon) // MAP_DEG).astype(int), 0, ni - 1)
+    idx = (j * ni + i)[ok]
+    S = {m: np.bincount(idx, (np.mean([M[(m, y)]["kez"].astype("f8") for y in MAP_YEARS], 0) * A)[ok], nj * ni)
+         for m in MEM}
+    W = np.bincount(idx, A[ok], nj * ni)
+    rows = np.nonzero(W.reshape(nj, ni).sum(1) > 0)[0]
+    out = {"years": MAP_YEARS, "deg": MAP_DEG, "lat0": int(-90 + MAP_DEG * rows[0]), "lon0": 0,
+           "what": "100 * (member / ENSTRO - 1) of whole-depth kinetic energy summed over each cell, rows south to north",
+           "frac_abs_gt5": {}, "frac_lt_m5": {}, "frac_gt_p5": {}}
+    clat = (np.arange(nj * ni) // ni) * MAP_DEG - 90 + MAP_DEG / 2                    # cell-centre latitude
+    so = REGIONS["southern_ocean"]
+    for m in MEM[1:]:
+        with np.errstate(invalid="ignore", divide="ignore"):
+            p = 100 * (S[m] / S["enstro"] - 1)
+        good = (W > 0) & np.isfinite(p)
+        share = lambda mk, g=good: float(W[g & mk].sum() / W[g].sum())                 # share of ocean area
+        out["frac_abs_gt5"][m] = share(np.abs(p) > 5)
+        for k, sel in (("global", good), ("southern_ocean", good & (clat > so[2]) & (clat < so[3]))):
+            out["frac_lt_m5"].setdefault(k, {})[m] = share(p < -5, sel)
+            out["frac_gt_p5"].setdefault(k, {})[m] = share(p > 5, sel)
+        if m != "noise2":       # the page draws ENERGY and one copy; the second copy only adds its area share
+            g = np.where(good, np.round(p), np.nan).reshape(nj, ni)[rows[0]:rows[-1] + 1]
+            out[m] = [[None if np.isnan(v) else int(v) for v in r] for r in g]
+    dst = Path(__file__).resolve().parent.parent / "data" / "om3_25km_regional_map.json"
+    dst.write_text(json.dumps(out, separators=(",", ":")))
+    print("wrote", dst)
+
+
 def stats(mapdir, quicklook=None):
     lon, lat, A, wet = grid()
     M = {(m, y): dict(np.load(Path(mapdir) / f"{m}_{y}.npz")) for m in MEM for y in YEARS}
@@ -135,6 +174,7 @@ def stats(mapdir, quicklook=None):
     dst = Path(__file__).resolve().parent.parent / "data" / "om3_25km_regional.json"
     dst.write_text(json.dumps(out, indent=1))
     print("wrote", dst)
+    coarse_map(M, lon, lat, A)
     if quicklook:
         import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
         Path(quicklook).mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,1183 @@
+{
+ "compared": "MOM_parameter_doc.all (every non-layout, non-debugging parameter MOM6 read, defaults included), vertical-grid files, nuopc.runconfig, nuopc.runseq, input.nml, config.yaml inputs, exe manifest",
+ "sources": {
+  "4th": "<CORIOLIS_TASMAN_ARCHIVE>/tasman_ryf_4th-enstro/output000",
+  "10th": "<CORIOLIS_TASMAN_ARCHIVE>/tasman_ryf_10th-enstro/output000",
+  "20th": "<CORIOLIS_TASMAN_ARCHIVE>/tasman_ryf_20th-enstro/output000",
+  "global_25km_run": "MC_25km_jra_ryf+wombatlite-test5.1-5c6ad028/output020",
+  "access-om3-configs dev25": "f05e4424931e949c24a67f2b5c821f042f1b7981",
+  "access-om3-configs dev8": "b1e78f0571f0ea107970566630f4fd1cbc51280f"
+ },
+ "pairs": {
+  "4th": {
+   "tasman": "Tasman 1/4° (tasman_ryf_4th-enstro/output000)",
+   "global": "global 25 km run (MC_25km_jra_ryf+wombatlite-test5.1-5c6ad028/output020)",
+   "physics": [
+    {
+     "row": "`EQN_OF_STATE`",
+     "tasman": "\"WRIGHT_FULL\"",
+     "global": "\"ROQUET_RHO\"",
+     "meaning": "the formula for density from temperature, salinity and pressure",
+     "params": [
+      "EQN_OF_STATE",
+      "EOS_QUADRATURE"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`USE_CONTEMP_ABSSAL`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "False: temperature and salinity are potential temperature and practical salinity, the variables of the boundary data; True: Conservative Temperature and Absolute Salinity (TEOS-10). Tasman's surface-salinity restoring file is converted to match",
+     "params": [
+      "USE_CONTEMP_ABSSAL",
+      "SALT_RESTORE_VARIABLE"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`TFREEZE_FORM`",
+     "tasman": "\"LINEAR\"",
+     "global": "\"TEOS_POLY\"",
+     "meaning": "the formula for the freezing point (matters only where water reaches it; none does in the Tasman Sea)",
+     "params": [
+      "TFREEZE_FORM",
+      "TFREEZE_S0_P0",
+      "TFREEZE_S_IS_PRACS",
+      "TFREEZE_T_IS_POTT",
+      "DTFREEZE_DS",
+      "DTFREEZE_DP"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`RHO_PGF_REF_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: two reference densities swapped in a few places in the pressure-gradient force",
+     "params": [
+      "RHO_PGF_REF_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`VERTEX_SHEAR_VISCOSITY_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: the shear-driven viscosity is set to zero at corner points on coastlines",
+     "params": [
+      "VERTEX_SHEAR_VISCOSITY_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`EPBL_MLD_ITER_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error in the iteration that finds the mixed-layer depth (surface mixing scheme)",
+     "params": [
+      "EPBL_MLD_ITER_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`MLE%BODNER_HMIN_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: layer thicknesses in the mixed-layer eddy scheme are not kept above a minimum",
+     "params": [
+      "MLE%BODNER_HMIN_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`KD`",
+     "tasman": "8.0E-06",
+     "global": "8.0E-06",
+     "meaning": "background vertical diffusivity, m² s⁻¹ (three smaller limits scale with it)",
+     "params": [],
+     "differs": false,
+     "group": "mixing"
+    },
+    {
+     "row": "`DT`",
+     "tasman": "900.0",
+     "global": "900.0",
+     "meaning": "dynamics (baroclinic) time step, s",
+     "params": [],
+     "differs": false,
+     "group": "timestep"
+    },
+    {
+     "row": "`DT_TRACER_ADVECT`",
+     "tasman": "7200.0",
+     "global": "7200.0",
+     "meaning": "time step for moving temperature and salinity around, s",
+     "params": [],
+     "differs": false,
+     "group": "timestep"
+    },
+    {
+     "row": "coupling step",
+     "tasman": "900",
+     "global": "900",
+     "meaning": "how often the ocean exchanges fluxes with the atmosphere, runoff (and ice), s",
+     "params": [],
+     "differs": false,
+     "group": "timestep"
+    },
+    {
+     "row": "vertical levels",
+     "tasman": "top level 6.4 m; 13 levels in the upper 100 m; bottom 6000 m",
+     "global": "top level 1.1 m; 23 levels in the upper 100 m; bottom 5809 m",
+     "meaning": "75 levels in both, from the regional template for Tasman",
+     "params": [],
+     "differs": true,
+     "group": "vgrid"
+    },
+    {
+     "row": "`USE_RIGID_SEA_ICE`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "thick sea ice resists vertical motion of the surface beneath it (acts only under sea ice; none in the Tasman box)",
+     "params": [
+      "USE_RIGID_SEA_ICE",
+      "SEA_ICE_MEAN_DENSITY",
+      "SEA_ICE_RIGID_MASS",
+      "SEA_ICE_VISCOSITY",
+      "DYNAMIC_SURFACE_PRESSURE",
+      "CONST_DYN_PSURF",
+      "DEPTH_MIN_DYN_PSURF",
+      "ICE_LENGTH_DYN_PSURF",
+      "MAX_P_SURF"
+     ],
+     "differs": true,
+     "group": "seaice"
+    }
+   ],
+   "other": {
+    "passive": [
+     "AGE_IC_FILE",
+     "AGE_IC_FILE_IS_Z",
+     "DO_BL_RESIDENCE",
+     "DO_IDEAL_AGE",
+     "DO_IDEAL_AGE_DATED",
+     "DO_IDEAL_VINTAGE",
+     "GENERIC_TRACER_IC_FILE",
+     "GENERIC_TRACER_IC_FILE_IS_Z",
+     "TRACERS_MAY_REINIT",
+     "USE_IDEAL_AGE_TRACER",
+     "USE_REAL_BL_DEPTH",
+     "USE_generic_tracer"
+    ],
+    "files": [
+     "ALE_COORDINATE_CONFIG",
+     "CHL_FILE",
+     "DIAG_COORD_DEF_Z",
+     "GRID_FILE",
+     "H2_FILE",
+     "INPUTDIR",
+     "SALT_RESTORE_FILE",
+     "TIDEAMP_FILE",
+     "TOPO_FILE"
+    ],
+    "regional": [
+     "BRUSHCUTTER_MODE",
+     "CHANNEL_CONFIG",
+     "CHANNEL_LIST_360_LON_CHECK",
+     "CHANNEL_LIST_FILE",
+     "EXTERIOR_OBC_BUG",
+     "FATAL_UNUSED_CHANNEL_WIDTHS",
+     "MASK_OUTSIDE_OBCS",
+     "MINIMUM_DEPTH",
+     "MIXING_COEFS_OBC_BUG",
+     "NIGLOBAL",
+     "NJGLOBAL",
+     "OBC_COMPUTED_STRAIN",
+     "OBC_COMPUTED_VORTICITY",
+     "OBC_FREESLIP_STRAIN",
+     "OBC_FREESLIP_VORTICITY",
+     "OBC_HOR_INDEXING_BUG",
+     "OBC_NUMBER_OF_SEGMENTS",
+     "OBC_PROJECTION_BUG",
+     "OBC_RADIATION_MAX",
+     "OBC_RAD_VEL_WT",
+     "OBC_RAMP_TIMESCALE",
+     "OBC_REMAPPING_SCHEME",
+     "OBC_REMAPPING_USE_OM4_SUBCELLS",
+     "OBC_RESERVOIR_INIT_BUG",
+     "OBC_SEGMENT_001",
+     "OBC_SEGMENT_001_DATA",
+     "OBC_SEGMENT_001_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_002",
+     "OBC_SEGMENT_002_DATA",
+     "OBC_SEGMENT_002_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_003",
+     "OBC_SEGMENT_003_DATA",
+     "OBC_SEGMENT_003_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_004",
+     "OBC_SEGMENT_004_DATA",
+     "OBC_SEGMENT_004_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SPECIFIED_STRAIN",
+     "OBC_SPECIFIED_VORTICITY",
+     "OBC_THICKNESS_RESERVOIR_LENGTH_SCALE_IN",
+     "OBC_THICKNESS_RESERVOIR_LENGTH_SCALE_OUT",
+     "OBC_TIDE_N_CONSTITUENTS",
+     "OBC_TRACER_RESERVOIR_LENGTH_SCALE_IN",
+     "OBC_TRACER_RESERVOIR_LENGTH_SCALE_OUT",
+     "OBC_USER_CONFIG",
+     "OBC_ZERO_BIHARMONIC",
+     "OBC_ZERO_STRAIN",
+     "OBC_ZERO_VORTICITY",
+     "RAMP_OBCS",
+     "REENTRANT_X",
+     "RESOLN_FUNCTION_OBC_BUG",
+     "TRIPOLAR_N",
+     "USE_DYED_CHANNEL_OBC",
+     "USE_FILE_OBC",
+     "USE_KELVIN_WAVE_OBC",
+     "USE_SHELFWAVE_OBC",
+     "USE_TIDAL_BAY_OBC",
+     "VERTEX_SHEAR_OBC_BUG"
+    ],
+    "startup": [
+     "CFL_TRUNCATE_START"
+    ],
+    "output": [
+     "DIAG_COORDS",
+     "DIAG_COORD_DEF_RHO2",
+     "DIAG_COORD_INTERP_SCHEME_RHO2",
+     "DIAG_COORD_P_REF_RHO2",
+     "DIAG_COORD_REGRID_COMPRESSIBILITY_FRACTION_RHO2",
+     "HREF_FOR_MLD",
+     "NUM_DIAG_COORDS",
+     "PARALLEL_RESTARTFILES",
+     "REGRIDDING_ANSWER_DATE",
+     "SAVE_INITIAL_CONDS"
+    ],
+    "initial": [
+     "U_IC_VAR",
+     "V_IC_VAR"
+    ]
+   },
+   "coupling": {
+    "components": [
+     "MED ATM OCN ROF",
+     "MED ATM ICE OCN ROF"
+    ],
+    "ice": [
+     "sice",
+     "cice"
+    ],
+    "runoff_map": [
+     "unset",
+     "./INPUT/access-om3-25km-rof-remap-weights.nc"
+    ],
+    "runoff_ice_spread": [
+     "unset",
+     "./INPUT/access-om3-25km-rofi-climatology.nc"
+    ],
+    "freshwater_rescaled": [
+     false,
+     true
+    ],
+    "bgc": [
+     false,
+     true
+    ],
+    "exe": [
+     {
+      "exe": "access-om3-MOM6",
+      "spack_prefix": "access3-2026.03.002-26wbxupakyegbkd366xjob3d7do5maoj",
+      "access_mom6": "2026.05.003"
+     },
+     {
+      "exe": "access-om3-MOM6-CICE6",
+      "spack_prefix": "access3-2026.03.002-mfvxyjbmqwzddrlc366cbhhjwplozclw",
+      "access_mom6": "git.0b48afd2da5f10fdb34d079ce3c538cfc421b1de=2026.05.003-git.3"
+     }
+    ]
+   },
+   "vgrid": [
+    {
+     "file": "inputs/tasman_ryf_4th/vgrid.nc",
+     "levels": 75,
+     "top_dz": 6.43,
+     "bottom": 6000.0,
+     "levels_top_100m": 13
+    },
+    {
+     "file": "aek156/make_om3_topo/ocean_vgrid.nc",
+     "levels": 75,
+     "top_dz": 1.08,
+     "bottom": 5808.7,
+     "levels_top_100m": 23
+    }
+   ]
+  },
+  "10th": {
+   "tasman": "Tasman 1/10° (tasman_ryf_10th-enstro/output000)",
+   "global": "dev-MC_8km_jra_ryf (access-om3-configs b1e78f0)",
+   "physics": [
+    {
+     "row": "`EQN_OF_STATE`",
+     "tasman": "\"WRIGHT_FULL\"",
+     "global": "\"ROQUET_RHO\"",
+     "meaning": "the formula for density from temperature, salinity and pressure",
+     "params": [
+      "EQN_OF_STATE",
+      "EOS_QUADRATURE"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`USE_CONTEMP_ABSSAL`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "False: temperature and salinity are potential temperature and practical salinity, the variables of the boundary data; True: Conservative Temperature and Absolute Salinity (TEOS-10). Tasman's surface-salinity restoring file is converted to match",
+     "params": [
+      "USE_CONTEMP_ABSSAL",
+      "SALT_RESTORE_VARIABLE"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`TFREEZE_FORM`",
+     "tasman": "\"LINEAR\"",
+     "global": "\"TEOS_POLY\"",
+     "meaning": "the formula for the freezing point (matters only where water reaches it; none does in the Tasman Sea)",
+     "params": [
+      "TFREEZE_FORM",
+      "TFREEZE_S0_P0",
+      "TFREEZE_S_IS_PRACS",
+      "TFREEZE_T_IS_POTT",
+      "DTFREEZE_DS",
+      "DTFREEZE_DP"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`RHO_PGF_REF_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: two reference densities swapped in a few places in the pressure-gradient force",
+     "params": [
+      "RHO_PGF_REF_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`VERTEX_SHEAR_VISCOSITY_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: the shear-driven viscosity is set to zero at corner points on coastlines",
+     "params": [
+      "VERTEX_SHEAR_VISCOSITY_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`EPBL_MLD_ITER_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error in the iteration that finds the mixed-layer depth (surface mixing scheme)",
+     "params": [
+      "EPBL_MLD_ITER_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`MLE%BODNER_HMIN_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: layer thicknesses in the mixed-layer eddy scheme are not kept above a minimum",
+     "params": [
+      "MLE%BODNER_HMIN_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`KD`",
+     "tasman": "8.0E-06",
+     "global": "1.5E-05",
+     "meaning": "background vertical diffusivity, m² s⁻¹ (three smaller limits scale with it)",
+     "params": [
+      "KD",
+      "KD_KAPPA_SHEAR_0",
+      "KD_MIN_TR",
+      "KD_TRUNC_KAPPA_SHEAR"
+     ],
+     "differs": true,
+     "group": "mixing"
+    },
+    {
+     "row": "`DT`",
+     "tasman": "600.0",
+     "global": "240.0",
+     "meaning": "dynamics (baroclinic) time step, s",
+     "params": [
+      "DT"
+     ],
+     "differs": true,
+     "group": "timestep"
+    },
+    {
+     "row": "`DT_TRACER_ADVECT`",
+     "tasman": "1200.0",
+     "global": "3600.0",
+     "meaning": "time step for moving temperature and salinity around, s",
+     "params": [
+      "DT_TRACER_ADVECT"
+     ],
+     "differs": true,
+     "group": "timestep"
+    },
+    {
+     "row": "coupling step",
+     "tasman": "600",
+     "global": "240",
+     "meaning": "how often the ocean exchanges fluxes with the atmosphere, runoff (and ice), s",
+     "params": [],
+     "differs": true,
+     "group": "timestep"
+    },
+    {
+     "row": "vertical levels",
+     "tasman": "top level 6.4 m; 13 levels in the upper 100 m; bottom 6000 m",
+     "global": "top level 1.1 m; 23 levels in the upper 100 m; bottom 5809 m",
+     "meaning": "75 levels in both, from the regional template for Tasman",
+     "params": [],
+     "differs": true,
+     "group": "vgrid"
+    },
+    {
+     "row": "`USE_RIGID_SEA_ICE`",
+     "tasman": "False",
+     "global": "False",
+     "meaning": "thick sea ice resists vertical motion of the surface beneath it (acts only under sea ice; none in the Tasman box)",
+     "params": [],
+     "differs": false,
+     "group": "seaice"
+    }
+   ],
+   "other": {
+    "passive": [
+     "AGE_IC_FILE",
+     "AGE_IC_FILE_IS_Z",
+     "DO_BL_RESIDENCE",
+     "DO_IDEAL_AGE",
+     "DO_IDEAL_AGE_DATED",
+     "DO_IDEAL_VINTAGE",
+     "TRACERS_MAY_REINIT",
+     "USE_IDEAL_AGE_TRACER",
+     "USE_REAL_BL_DEPTH"
+    ],
+    "files": [
+     "ALE_COORDINATE_CONFIG",
+     "CHL_FILE",
+     "DIAG_COORD_DEF_Z",
+     "GRID_FILE",
+     "H2_FILE",
+     "INPUTDIR",
+     "SALT_RESTORE_FILE",
+     "TIDEAMP_FILE",
+     "TOPO_FILE"
+    ],
+    "regional": [
+     "BRUSHCUTTER_MODE",
+     "CHANNEL_CONFIG",
+     "CHANNEL_LIST_360_LON_CHECK",
+     "CHANNEL_LIST_FILE",
+     "EXTERIOR_OBC_BUG",
+     "FATAL_UNUSED_CHANNEL_WIDTHS",
+     "MASK_OUTSIDE_OBCS",
+     "MINIMUM_DEPTH",
+     "MIXING_COEFS_OBC_BUG",
+     "NIGLOBAL",
+     "NJGLOBAL",
+     "OBC_COMPUTED_STRAIN",
+     "OBC_COMPUTED_VORTICITY",
+     "OBC_FREESLIP_STRAIN",
+     "OBC_FREESLIP_VORTICITY",
+     "OBC_HOR_INDEXING_BUG",
+     "OBC_NUMBER_OF_SEGMENTS",
+     "OBC_PROJECTION_BUG",
+     "OBC_RADIATION_MAX",
+     "OBC_RAD_VEL_WT",
+     "OBC_RAMP_TIMESCALE",
+     "OBC_REMAPPING_SCHEME",
+     "OBC_REMAPPING_USE_OM4_SUBCELLS",
+     "OBC_RESERVOIR_INIT_BUG",
+     "OBC_SEGMENT_001",
+     "OBC_SEGMENT_001_DATA",
+     "OBC_SEGMENT_001_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_002",
+     "OBC_SEGMENT_002_DATA",
+     "OBC_SEGMENT_002_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_003",
+     "OBC_SEGMENT_003_DATA",
+     "OBC_SEGMENT_003_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_004",
+     "OBC_SEGMENT_004_DATA",
+     "OBC_SEGMENT_004_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SPECIFIED_STRAIN",
+     "OBC_SPECIFIED_VORTICITY",
+     "OBC_THICKNESS_RESERVOIR_LENGTH_SCALE_IN",
+     "OBC_THICKNESS_RESERVOIR_LENGTH_SCALE_OUT",
+     "OBC_TIDE_N_CONSTITUENTS",
+     "OBC_TRACER_RESERVOIR_LENGTH_SCALE_IN",
+     "OBC_TRACER_RESERVOIR_LENGTH_SCALE_OUT",
+     "OBC_USER_CONFIG",
+     "OBC_ZERO_BIHARMONIC",
+     "OBC_ZERO_STRAIN",
+     "OBC_ZERO_VORTICITY",
+     "RAMP_OBCS",
+     "REENTRANT_X",
+     "RESOLN_FUNCTION_OBC_BUG",
+     "TRIPOLAR_N",
+     "USE_DYED_CHANNEL_OBC",
+     "USE_FILE_OBC",
+     "USE_KELVIN_WAVE_OBC",
+     "USE_SHELFWAVE_OBC",
+     "USE_TIDAL_BAY_OBC",
+     "VERTEX_SHEAR_OBC_BUG"
+    ],
+    "startup": [
+     "CFL_TRUNCATE_START"
+    ],
+    "initial": [
+     "DEPRESS_INITIAL_SURFACE",
+     "HORIZ_INTERP_TOL_SALIN",
+     "HORIZ_INTERP_TOL_TEMP",
+     "HOR_REGRID_ANSWER_DATE",
+     "INIT_LAYERS_FROM_Z_FILE",
+     "LAND_FILL_SALIN",
+     "LAND_FILL_TEMP",
+     "REGRID_ACCELERATE_INIT",
+     "SALT_Z_INIT_FILE",
+     "TEMP_SALT_INIT_VERTICAL_REMAP_ONLY",
+     "TEMP_SALT_Z_INIT_FILE",
+     "TEMP_Z_INIT_FILE",
+     "TRIM_IC_FOR_P_SURF",
+     "U_IC_VAR",
+     "VELOCITY_CONFIG",
+     "V_IC_VAR",
+     "Z_INIT_ALE_REMAPPING",
+     "Z_INIT_FILE_PTEMP_VAR",
+     "Z_INIT_FILE_SALT_VAR",
+     "Z_INIT_HOMOGENIZE",
+     "Z_INIT_REMAPPING_SCHEME",
+     "Z_INIT_REMAP_FULL_COLUMN",
+     "Z_INIT_REMAP_GENERAL",
+     "Z_INIT_REMAP_OLD_ALG"
+    ],
+    "output": [
+     "DIAG_COORDS",
+     "DIAG_COORD_DEF_RHO2",
+     "DIAG_COORD_INTERP_SCHEME_RHO2",
+     "DIAG_COORD_P_REF_RHO2",
+     "DIAG_COORD_REGRID_COMPRESSIBILITY_FRACTION_RHO2",
+     "HREF_FOR_MLD",
+     "NUM_DIAG_COORDS",
+     "PARALLEL_RESTARTFILES",
+     "REGRIDDING_ANSWER_DATE",
+     "SAVE_INITIAL_CONDS"
+    ]
+   },
+   "coupling": {
+    "components": [
+     "MED ATM OCN ROF",
+     "MED ATM ICE OCN ROF"
+    ],
+    "ice": [
+     "sice",
+     "cice"
+    ],
+    "runoff_map": [
+     "unset",
+     "./INPUT/access-om3-8km-rof-remap-weights.nc"
+    ],
+    "runoff_ice_spread": [
+     "unset",
+     "./INPUT/access-om3-8km-rofi-climatology.nc"
+    ],
+    "freshwater_rescaled": [
+     false,
+     true
+    ],
+    "exe": [
+     {
+      "exe": "access-om3-MOM6",
+      "spack_prefix": "access3-2026.03.002-26wbxupakyegbkd366xjob3d7do5maoj",
+      "access_mom6": "2026.05.003"
+     },
+     {
+      "exe": "access-om3-MOM6-CICE6",
+      "spack_prefix": "access3-2026.03.002-mfvxyjbmqwzddrlc366cbhhjwplozclw",
+      "access_mom6": "git.0b48afd2da5f10fdb34d079ce3c538cfc421b1de=2026.05.003-git.3"
+     }
+    ]
+   },
+   "vgrid": [
+    {
+     "file": "inputs/tasman_ryf_10th/vgrid.nc",
+     "levels": 75,
+     "top_dz": 6.43,
+     "bottom": 6000.0,
+     "levels_top_100m": 13
+    },
+    {
+     "file": "share/2025.03.12/ocean_vgrid.nc",
+     "levels": 75,
+     "top_dz": 1.08,
+     "bottom": 5808.7,
+     "levels_top_100m": 23
+    }
+   ]
+  },
+  "20th": {
+   "tasman": "Tasman 1/20° (tasman_ryf_20th-enstro/output000)",
+   "global": "dev-MC_8km_jra_ryf (access-om3-configs b1e78f0)",
+   "physics": [
+    {
+     "row": "`EQN_OF_STATE`",
+     "tasman": "\"WRIGHT_FULL\"",
+     "global": "\"ROQUET_RHO\"",
+     "meaning": "the formula for density from temperature, salinity and pressure",
+     "params": [
+      "EQN_OF_STATE",
+      "EOS_QUADRATURE"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`USE_CONTEMP_ABSSAL`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "False: temperature and salinity are potential temperature and practical salinity, the variables of the boundary data; True: Conservative Temperature and Absolute Salinity (TEOS-10). Tasman's surface-salinity restoring file is converted to match",
+     "params": [
+      "USE_CONTEMP_ABSSAL",
+      "SALT_RESTORE_VARIABLE"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`TFREEZE_FORM`",
+     "tasman": "\"LINEAR\"",
+     "global": "\"TEOS_POLY\"",
+     "meaning": "the formula for the freezing point (matters only where water reaches it; none does in the Tasman Sea)",
+     "params": [
+      "TFREEZE_FORM",
+      "TFREEZE_S0_P0",
+      "TFREEZE_S_IS_PRACS",
+      "TFREEZE_T_IS_POTT",
+      "DTFREEZE_DS",
+      "DTFREEZE_DP"
+     ],
+     "differs": true,
+     "group": "eos"
+    },
+    {
+     "row": "`RHO_PGF_REF_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: two reference densities swapped in a few places in the pressure-gradient force",
+     "params": [
+      "RHO_PGF_REF_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`VERTEX_SHEAR_VISCOSITY_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: the shear-driven viscosity is set to zero at corner points on coastlines",
+     "params": [
+      "VERTEX_SHEAR_VISCOSITY_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`EPBL_MLD_ITER_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error in the iteration that finds the mixed-layer depth (surface mixing scheme)",
+     "params": [
+      "EPBL_MLD_ITER_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`MLE%BODNER_HMIN_BUG`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "True keeps an old error: layer thicknesses in the mixed-layer eddy scheme are not kept above a minimum",
+     "params": [
+      "MLE%BODNER_HMIN_BUG"
+     ],
+     "differs": true,
+     "group": "bugfix"
+    },
+    {
+     "row": "`KD`",
+     "tasman": "8.0E-06",
+     "global": "1.5E-05",
+     "meaning": "background vertical diffusivity, m² s⁻¹ (three smaller limits scale with it)",
+     "params": [
+      "KD",
+      "KD_KAPPA_SHEAR_0",
+      "KD_MIN_TR",
+      "KD_TRUNC_KAPPA_SHEAR"
+     ],
+     "differs": true,
+     "group": "mixing"
+    },
+    {
+     "row": "`DT`",
+     "tasman": "300.0",
+     "global": "240.0",
+     "meaning": "dynamics (baroclinic) time step, s",
+     "params": [
+      "DT"
+     ],
+     "differs": true,
+     "group": "timestep"
+    },
+    {
+     "row": "`DT_TRACER_ADVECT`",
+     "tasman": "600.0",
+     "global": "3600.0",
+     "meaning": "time step for moving temperature and salinity around, s",
+     "params": [
+      "DT_TRACER_ADVECT"
+     ],
+     "differs": true,
+     "group": "timestep"
+    },
+    {
+     "row": "coupling step",
+     "tasman": "600",
+     "global": "240",
+     "meaning": "how often the ocean exchanges fluxes with the atmosphere, runoff (and ice), s",
+     "params": [],
+     "differs": true,
+     "group": "timestep"
+    },
+    {
+     "row": "vertical levels",
+     "tasman": "top level 6.4 m; 13 levels in the upper 100 m; bottom 6000 m",
+     "global": "top level 1.1 m; 23 levels in the upper 100 m; bottom 5809 m",
+     "meaning": "75 levels in both, from the regional template for Tasman",
+     "params": [],
+     "differs": true,
+     "group": "vgrid"
+    },
+    {
+     "row": "`USE_RIGID_SEA_ICE`",
+     "tasman": "False",
+     "global": "False",
+     "meaning": "thick sea ice resists vertical motion of the surface beneath it (acts only under sea ice; none in the Tasman box)",
+     "params": [],
+     "differs": false,
+     "group": "seaice"
+    }
+   ],
+   "other": {
+    "passive": [
+     "AGE_IC_FILE",
+     "AGE_IC_FILE_IS_Z",
+     "DO_BL_RESIDENCE",
+     "DO_IDEAL_AGE",
+     "DO_IDEAL_AGE_DATED",
+     "DO_IDEAL_VINTAGE",
+     "TRACERS_MAY_REINIT",
+     "USE_IDEAL_AGE_TRACER",
+     "USE_REAL_BL_DEPTH"
+    ],
+    "files": [
+     "ALE_COORDINATE_CONFIG",
+     "CHL_FILE",
+     "DIAG_COORD_DEF_Z",
+     "GRID_FILE",
+     "H2_FILE",
+     "INPUTDIR",
+     "SALT_RESTORE_FILE",
+     "TIDEAMP_FILE",
+     "TOPO_FILE"
+    ],
+    "regional": [
+     "BRUSHCUTTER_MODE",
+     "CHANNEL_CONFIG",
+     "CHANNEL_LIST_360_LON_CHECK",
+     "CHANNEL_LIST_FILE",
+     "EXTERIOR_OBC_BUG",
+     "FATAL_UNUSED_CHANNEL_WIDTHS",
+     "MASK_OUTSIDE_OBCS",
+     "MINIMUM_DEPTH",
+     "MIXING_COEFS_OBC_BUG",
+     "NIGLOBAL",
+     "NJGLOBAL",
+     "OBC_COMPUTED_STRAIN",
+     "OBC_COMPUTED_VORTICITY",
+     "OBC_FREESLIP_STRAIN",
+     "OBC_FREESLIP_VORTICITY",
+     "OBC_HOR_INDEXING_BUG",
+     "OBC_NUMBER_OF_SEGMENTS",
+     "OBC_PROJECTION_BUG",
+     "OBC_RADIATION_MAX",
+     "OBC_RAD_VEL_WT",
+     "OBC_RAMP_TIMESCALE",
+     "OBC_REMAPPING_SCHEME",
+     "OBC_REMAPPING_USE_OM4_SUBCELLS",
+     "OBC_RESERVOIR_INIT_BUG",
+     "OBC_SEGMENT_001",
+     "OBC_SEGMENT_001_DATA",
+     "OBC_SEGMENT_001_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_002",
+     "OBC_SEGMENT_002_DATA",
+     "OBC_SEGMENT_002_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_003",
+     "OBC_SEGMENT_003_DATA",
+     "OBC_SEGMENT_003_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SEGMENT_004",
+     "OBC_SEGMENT_004_DATA",
+     "OBC_SEGMENT_004_VELOCITY_NUDGING_TIMESCALES",
+     "OBC_SPECIFIED_STRAIN",
+     "OBC_SPECIFIED_VORTICITY",
+     "OBC_THICKNESS_RESERVOIR_LENGTH_SCALE_IN",
+     "OBC_THICKNESS_RESERVOIR_LENGTH_SCALE_OUT",
+     "OBC_TIDE_N_CONSTITUENTS",
+     "OBC_TRACER_RESERVOIR_LENGTH_SCALE_IN",
+     "OBC_TRACER_RESERVOIR_LENGTH_SCALE_OUT",
+     "OBC_USER_CONFIG",
+     "OBC_ZERO_BIHARMONIC",
+     "OBC_ZERO_STRAIN",
+     "OBC_ZERO_VORTICITY",
+     "RAMP_OBCS",
+     "REENTRANT_X",
+     "RESOLN_FUNCTION_OBC_BUG",
+     "TRIPOLAR_N",
+     "USE_DYED_CHANNEL_OBC",
+     "USE_FILE_OBC",
+     "USE_KELVIN_WAVE_OBC",
+     "USE_SHELFWAVE_OBC",
+     "USE_TIDAL_BAY_OBC",
+     "VERTEX_SHEAR_OBC_BUG"
+    ],
+    "startup": [
+     "CFL_TRUNCATE_START"
+    ],
+    "initial": [
+     "DEPRESS_INITIAL_SURFACE",
+     "HORIZ_INTERP_TOL_SALIN",
+     "HORIZ_INTERP_TOL_TEMP",
+     "HOR_REGRID_ANSWER_DATE",
+     "INIT_LAYERS_FROM_Z_FILE",
+     "LAND_FILL_SALIN",
+     "LAND_FILL_TEMP",
+     "REGRID_ACCELERATE_INIT",
+     "SALT_Z_INIT_FILE",
+     "TEMP_SALT_INIT_VERTICAL_REMAP_ONLY",
+     "TEMP_SALT_Z_INIT_FILE",
+     "TEMP_Z_INIT_FILE",
+     "TRIM_IC_FOR_P_SURF",
+     "U_IC_VAR",
+     "VELOCITY_CONFIG",
+     "V_IC_VAR",
+     "Z_INIT_ALE_REMAPPING",
+     "Z_INIT_FILE_PTEMP_VAR",
+     "Z_INIT_FILE_SALT_VAR",
+     "Z_INIT_HOMOGENIZE",
+     "Z_INIT_REMAPPING_SCHEME",
+     "Z_INIT_REMAP_FULL_COLUMN",
+     "Z_INIT_REMAP_GENERAL",
+     "Z_INIT_REMAP_OLD_ALG"
+    ],
+    "output": [
+     "DIAG_COORDS",
+     "DIAG_COORD_DEF_RHO2",
+     "DIAG_COORD_INTERP_SCHEME_RHO2",
+     "DIAG_COORD_P_REF_RHO2",
+     "DIAG_COORD_REGRID_COMPRESSIBILITY_FRACTION_RHO2",
+     "HREF_FOR_MLD",
+     "NUM_DIAG_COORDS",
+     "PARALLEL_RESTARTFILES",
+     "REGRIDDING_ANSWER_DATE",
+     "SAVE_INITIAL_CONDS"
+    ]
+   },
+   "coupling": {
+    "components": [
+     "MED ATM OCN ROF",
+     "MED ATM ICE OCN ROF"
+    ],
+    "ice": [
+     "sice",
+     "cice"
+    ],
+    "runoff_map": [
+     "unset",
+     "./INPUT/access-om3-8km-rof-remap-weights.nc"
+    ],
+    "runoff_ice_spread": [
+     "unset",
+     "./INPUT/access-om3-8km-rofi-climatology.nc"
+    ],
+    "freshwater_rescaled": [
+     false,
+     true
+    ],
+    "exe": [
+     {
+      "exe": "access-om3-MOM6",
+      "spack_prefix": "access3-2026.03.002-26wbxupakyegbkd366xjob3d7do5maoj",
+      "access_mom6": "2026.05.003"
+     },
+     {
+      "exe": "access-om3-MOM6-CICE6",
+      "spack_prefix": "access3-2026.03.002-mfvxyjbmqwzddrlc366cbhhjwplozclw",
+      "access_mom6": "git.0b48afd2da5f10fdb34d079ce3c538cfc421b1de=2026.05.003-git.3"
+     }
+    ]
+   },
+   "vgrid": [
+    {
+     "file": "inputs/tasman_ryf_20th/vgrid.nc",
+     "levels": 75,
+     "top_dz": 6.43,
+     "bottom": 6000.0,
+     "levels_top_100m": 13
+    },
+    {
+     "file": "share/2025.03.12/ocean_vgrid.nc",
+     "levels": 75,
+     "top_dz": 1.08,
+     "bottom": 5808.7,
+     "levels_top_100m": 23
+    }
+   ]
+  },
+  "dev25_vs_run": {
+   "tasman": "dev-MC_25km_jra_ryf (access-om3-configs f05e442)",
+   "global": "global 25 km run (MC_25km_jra_ryf+wombatlite-test5.1-5c6ad028/output020)",
+   "physics": [
+    {
+     "row": "`EQN_OF_STATE`",
+     "tasman": "\"ROQUET_RHO\"",
+     "global": "\"ROQUET_RHO\"",
+     "meaning": "the formula for density from temperature, salinity and pressure",
+     "params": [],
+     "differs": false,
+     "group": "eos"
+    },
+    {
+     "row": "`USE_CONTEMP_ABSSAL`",
+     "tasman": "True",
+     "global": "True",
+     "meaning": "False: temperature and salinity are potential temperature and practical salinity, the variables of the boundary data; True: Conservative Temperature and Absolute Salinity (TEOS-10). Tasman's surface-salinity restoring file is converted to match",
+     "params": [],
+     "differs": false,
+     "group": "eos"
+    },
+    {
+     "row": "`TFREEZE_FORM`",
+     "tasman": "\"TEOS_POLY\"",
+     "global": "\"TEOS_POLY\"",
+     "meaning": "the formula for the freezing point (matters only where water reaches it; none does in the Tasman Sea)",
+     "params": [],
+     "differs": false,
+     "group": "eos"
+    },
+    {
+     "row": "`RHO_PGF_REF_BUG`",
+     "tasman": "True",
+     "global": "True",
+     "meaning": "True keeps an old error: two reference densities swapped in a few places in the pressure-gradient force",
+     "params": [],
+     "differs": false,
+     "group": "bugfix"
+    },
+    {
+     "row": "`VERTEX_SHEAR_VISCOSITY_BUG`",
+     "tasman": "True",
+     "global": "True",
+     "meaning": "True keeps an old error: the shear-driven viscosity is set to zero at corner points on coastlines",
+     "params": [],
+     "differs": false,
+     "group": "bugfix"
+    },
+    {
+     "row": "`EPBL_MLD_ITER_BUG`",
+     "tasman": "True",
+     "global": "True",
+     "meaning": "True keeps an old error in the iteration that finds the mixed-layer depth (surface mixing scheme)",
+     "params": [],
+     "differs": false,
+     "group": "bugfix"
+    },
+    {
+     "row": "`MLE%BODNER_HMIN_BUG`",
+     "tasman": "True",
+     "global": "True",
+     "meaning": "True keeps an old error: layer thicknesses in the mixed-layer eddy scheme are not kept above a minimum",
+     "params": [],
+     "differs": false,
+     "group": "bugfix"
+    },
+    {
+     "row": "`KD`",
+     "tasman": "1.5E-05",
+     "global": "8.0E-06",
+     "meaning": "background vertical diffusivity, m² s⁻¹ (three smaller limits scale with it)",
+     "params": [
+      "KD",
+      "KD_KAPPA_SHEAR_0",
+      "KD_MIN_TR",
+      "KD_TRUNC_KAPPA_SHEAR"
+     ],
+     "differs": true,
+     "group": "mixing"
+    },
+    {
+     "row": "`DT`",
+     "tasman": "900.0",
+     "global": "900.0",
+     "meaning": "dynamics (baroclinic) time step, s",
+     "params": [],
+     "differs": false,
+     "group": "timestep"
+    },
+    {
+     "row": "`DT_TRACER_ADVECT`",
+     "tasman": "7200.0",
+     "global": "7200.0",
+     "meaning": "time step for moving temperature and salinity around, s",
+     "params": [],
+     "differs": false,
+     "group": "timestep"
+    },
+    {
+     "row": "coupling step",
+     "tasman": "900",
+     "global": "900",
+     "meaning": "how often the ocean exchanges fluxes with the atmosphere, runoff (and ice), s",
+     "params": [],
+     "differs": false,
+     "group": "timestep"
+    },
+    {
+     "row": "vertical levels",
+     "tasman": "top level 1.1 m; 23 levels in the upper 100 m; bottom 5809 m",
+     "global": "top level 1.1 m; 23 levels in the upper 100 m; bottom 5809 m",
+     "meaning": "75 levels in both, from the regional template for Tasman",
+     "params": [],
+     "differs": false,
+     "group": "vgrid"
+    },
+    {
+     "row": "`USE_RIGID_SEA_ICE`",
+     "tasman": "False",
+     "global": "True",
+     "meaning": "thick sea ice resists vertical motion of the surface beneath it (acts only under sea ice; none in the Tasman box)",
+     "params": [
+      "USE_RIGID_SEA_ICE",
+      "SEA_ICE_MEAN_DENSITY",
+      "SEA_ICE_RIGID_MASS",
+      "SEA_ICE_VISCOSITY",
+      "DYNAMIC_SURFACE_PRESSURE",
+      "CONST_DYN_PSURF",
+      "DEPTH_MIN_DYN_PSURF",
+      "ICE_LENGTH_DYN_PSURF",
+      "MAX_P_SURF"
+     ],
+     "differs": true,
+     "group": "seaice"
+    }
+   ],
+   "other": {
+    "initial": [
+     "DEPRESS_INITIAL_SURFACE",
+     "HORIZ_INTERP_TOL_SALIN",
+     "HORIZ_INTERP_TOL_TEMP",
+     "HOR_REGRID_ANSWER_DATE",
+     "INIT_LAYERS_FROM_Z_FILE",
+     "LAND_FILL_SALIN",
+     "LAND_FILL_TEMP",
+     "REGRID_ACCELERATE_INIT",
+     "SALT_Z_INIT_FILE",
+     "TEMP_SALT_INIT_VERTICAL_REMAP_ONLY",
+     "TEMP_SALT_Z_INIT_FILE",
+     "TEMP_Z_INIT_FILE",
+     "TRIM_IC_FOR_P_SURF",
+     "VELOCITY_CONFIG",
+     "Z_INIT_ALE_REMAPPING",
+     "Z_INIT_FILE_PTEMP_VAR",
+     "Z_INIT_FILE_SALT_VAR",
+     "Z_INIT_HOMOGENIZE",
+     "Z_INIT_REMAPPING_SCHEME",
+     "Z_INIT_REMAP_FULL_COLUMN",
+     "Z_INIT_REMAP_GENERAL",
+     "Z_INIT_REMAP_OLD_ALG"
+    ],
+    "passive": [
+     "GENERIC_TRACER_IC_FILE",
+     "GENERIC_TRACER_IC_FILE_IS_Z",
+     "USE_generic_tracer"
+    ]
+   },
+   "coupling": {
+    "bgc": [
+     false,
+     true
+    ],
+    "exe": [
+     {
+      "exe": "access-om3-MOM6-CICE6",
+      "spack_prefix": "access3-2026.03.002-26wbxupakyegbkd366xjob3d7do5maoj",
+      "access_mom6": "2026.05.003"
+     },
+     {
+      "exe": "access-om3-MOM6-CICE6",
+      "spack_prefix": "access3-2026.03.002-mfvxyjbmqwzddrlc366cbhhjwplozclw",
+      "access_mom6": "git.0b48afd2da5f10fdb34d079ce3c538cfc421b1de=2026.05.003-git.3"
+     }
+    ]
+   },
+   "vgrid": [
+    {
+     "file": "share/2025.03.12/ocean_vgrid.nc",
+     "levels": 75,
+     "top_dz": 1.08,
+     "bottom": 5808.7,
+     "levels_top_100m": 23
+    },
+    {
+     "file": "aek156/make_om3_topo/ocean_vgrid.nc",
+     "levels": 75,
+     "top_dz": 1.08,
+     "bottom": 5808.7,
+     "levels_top_100m": 23
+    }
+   ]
+  }
+ }
+}

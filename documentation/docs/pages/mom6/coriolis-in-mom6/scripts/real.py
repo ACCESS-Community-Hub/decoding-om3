@@ -23,9 +23,10 @@ LAB = paths.ARCHIVE  # Experiment Generator + payu archives (13 Nov); identical 
 
 
 def where(rel):
-    """Output dir for a case such as 'jet{A,B,S}/x' or 'gyre/x': EG archive if present, else runs/exp2, else runs/exp."""
+    """Output dir for a case such as 'jet{A,B,C,S}/x' or 'gyre/x': jetC from paths.JET_C; else EG archive if present, else runs/exp2, else runs/exp."""
     if not os.environ.get("EXP_DIR"):
         exp, case = rel.split("/")
+        if exp == "jetC": return paths.JET_C / case  # made by hand (../reproduce.md), not by the Experiment Generator
         for repo in (("coriolis_gyre3", "coriolis_gyre2", "coriolis_gyre") if exp == "gyre" else ("coriolis_jet",)):  # gyre2: KH 67200 (Munk tests)
             hits = sorted(LAB.glob(f"{repo}-{exp}-{case}-[0-9a-f]*/output000"))
             if hits: return hits[0]
@@ -77,22 +78,27 @@ def gyre():
     o.append(a.line(xs, vv / vv.max(), "mk-ref"))
     return svg(680, 300, "Streamfunction maps for three rotation set-ups and boundary-current profiles for six schemes against Munk",
                "".join(o)) + legend(extra=[("mk-refsw", "Munk formula")]), \
-        ("Day 180. Maps: depth-integrated streamfunction, five evenly spaced contours, scheme ARAKAWA_HSU90 for the first two "
-         "(the scheme cannot matter without rotation) and SADOURNY75_ENSTRO for the third. Profile: northward speed along the "
+        ("Day 180. Maps: depth-integrated streamfunction, five evenly spaced contours, scheme SADOURNY75_ENERGY for the first two "
+         "and SADOURNY75_ENSTRO for the third. Profile: northward speed along the "
          f"middle latitude (the current runs south: the wind makes a cyclonic gyre), scaled by its peak, against Munk's solution with δ_M = (A_h/β)^1/3 = {DM/1e3:.0f} km "
          f"(A_h = {KH:.0f} m² s⁻¹, β = 2 × 10⁻¹¹ m⁻¹ s⁻¹), about {DM/25e3:.0f} grid cells. The check: Munk's northward flow first reverses "
-         f"at {2*np.pi/np.sqrt(3):.2f} δ_M from the wall; in the six runs it reverses at {np.nanmin(zc):.2f}–{np.nanmax(zc):.2f} δ_M. "
+         f"at {2*np.pi/np.sqrt(3):.2f} δ_M from the wall; in the six runs it reverses at " + (f"{np.nanmin(zc):.2f} δ_M in all six. " if f"{np.nanmin(zc):.2f}" == f"{np.nanmax(zc):.2f}" else f"{np.nanmin(zc):.2f}–{np.nanmax(zc):.2f} δ_M. ") +
          "The six schemes agree with each other almost exactly, as expected for smooth viscous flow. "
          "One layer, 80 × 80 cells of 25 km, no-slip walls, SPLIT = False.")
 
 
 # ---------------------------------------------------------------- §6 jet
-def enstrophy(rel):
+def enstrophy(rel, c=None, with_c=False):
     # Z' = 1/2 sum h (q - c)^2 per layer, h = (f+zeta)/q at corners, c = initial thickness-weighted mean q.
     # Conserved whenever sum h q^2, sum h q and sum h are; unlike sum h q^2 it is not swamped by f^2/h.
-    d = nc(rel); q = d["PV"][:, :, :, 1:].filled(np.nan).astype(float); h = (F0 + d["RV"][:, :, :, 1:].filled(0.0)) / q
-    c = np.nansum(h[0] * q[0], axis=(1, 2)) / np.nansum(h[0], axis=(1, 2))
-    return 0.5 * np.nansum(h * (q - c[None, :, None, None]) ** 2, axis=(1, 2, 3))
+    # c can be given (a run restarted from another, jet_noise.py); with_c also returns it.
+    # Version C: upper layer only. Where the lower layer thins to nothing (h ~ 1e-10 m) its q ~ f/h is huge and
+    # f^2/h would swamp everything else.
+    d = nc(rel); k = slice(0, 1) if rel.startswith("jetC/") else slice(None)
+    q = d["PV"][:, k, :, 1:].filled(np.nan).astype(float); h = (F0 + d["RV"][:, k, :, 1:].filled(0.0)) / q
+    if c is None: c = np.nansum(h[0] * q[0], axis=(1, 2)) / np.nansum(h[0], axis=(1, 2))
+    z = 0.5 * np.nansum(h * (q - c[None, :, None, None]) ** 2, axis=(1, 2, 3))
+    return (z, c) if with_c else z
 
 
 def energy(rel):
@@ -130,12 +136,13 @@ def jet():
 def ee():
     vers = [("jetA", "A · fine (10 km)"), ("jetB", "B · coarse (40 km)")]
     if not ok(*[f"{v}/{t}" for v, _ in vers for t in TAG]): return None
+    vers.append(("jetC", "C · thin layer (10 km)") if ok(*[f"jetC/{t}" for t in TAG]) else (None, "C · thin layer"))
     o = []; lim = {}; T = int(round(float(nc("jetA/energy")["time"][-1])))
-    data = {(v, s): (energy(f"{v}/{t}"), enstrophy(f"{v}/{t}"), nc(f"{v}/{t}")["time"][:]) for v, _ in vers for s, t in enumerate(TAG)}
+    data = {(v, s): (energy(f"{v}/{t}"), enstrophy(f"{v}/{t}"), nc(f"{v}/{t}")["time"][:]) for v, _ in vers if v for s, t in enumerate(TAG)}
     for r in (0, 1):
         vals = np.concatenate([pct(e[1]) if r == 0 else pct(z) for (e, z, _) in data.values()])
         lo, hi = float(vals.min()), float(vals.max()); pad = 0.08 * (hi - lo + 1e-9); lim[r] = (lo - pad, hi + pad)
-    for c, (v, nm) in enumerate(vers + [(None, "C · thin layer")]):
+    for c, (v, nm) in enumerate(vers):
         for r, lab in enumerate(["energy change (%)", "enstrophy change (%)"]):
             a = Ax(80 + c * 200, 30 + r * 170, 170, 120, (0, T), lim[r])
             yt = nice(*lim[r])
@@ -146,10 +153,12 @@ def ee():
             for s in range(6):
                 (te, en), z, tz = data[(v, s)]
                 o.append(a.line(te, pct(en), f"mk-l m{s+1}") if r == 0 else a.line(tz, pct(z), f"mk-l m{s+1}"))
-    return svg(680, 380, "Energy and enstrophy change against time, six schemes, versions A and B", "".join(o)) + legend(), \
+    return svg(680, 380, "Energy and enstrophy change against time, six schemes, versions A, B and C", "".join(o)) + legend(), \
         ("Total energy from MOM6's ocean.stats. Enstrophy is ½∑h(q − q̄)² over corner points, with q̄ the starting mean: it is kept "
          "whenever ½∑h q² is, but is not swamped by the planetary part f²/h. Both as change from the first value. Weak biharmonic viscosity is on in every run, so some loss is expected everywhere: the "
-         "comparison is between schemes. Version C (layer thinning to nothing at a ridge) needs its own set-up.")
+         "comparison is between schemes."
+         + (" In C the enstrophy is the upper layer's only: over the ridge the lower layer is 10⁻¹⁰ m thick, and its q, f divided "
+            "by that, would swamp everything else." if vers[2][0] else ""))
 
 
 def split():
@@ -171,12 +180,13 @@ def split():
         ("Version A with SPLIT = True, DT = 600 s. Left: the six schemes, fast solver at its default (SADOURNY = True). "
          "Right: SADOURNY75_ENSTRO with SADOURNY flipped, and with BOUND_CORIOLIS on as in ACCESS-OM3. The three lines lie on top "
          f"of each other (largest difference {sd:.0e} of the energy). That is what <a class=\"xref\" href=\"#sec3\">§3</a> predicts here: with a flat floor and constant f, "
-         "the fast solver's own q, which is f divided by the total water depth rather than the full layer q (<a href=\"https://github.com/ACCESS-NRI/MOM6/blob/d11a149ccba676d524312328f7eb62560a156dc3/src/core/MOM_barotropic.F90#L950-L955\">MOM_barotropic.F90</a>), is nearly uniform, so the fast solver's scheme hardly matters. A fair test of the fast solver "
-         "needs a sloping floor or f changing with latitude.")
+         "the fast solver's own q, which is f divided by the total water depth rather than the full layer q (<a href=\"https://github.com/ACCESS-NRI/MOM6/blob/d11a149ccba676d524312328f7eb62560a156dc3/src/core/MOM_barotropic.F90#L950-L955\">MOM_barotropic.F90</a>), is nearly uniform, so the fast solver's scheme hardly matters. Repeated with f changing "
+         "with latitude, or over a ridge where the fast solver's q changes by up to 10 % per cell, the switch and the clamp still change "
+         "the energy by less than 10⁻⁵ of itself (see text).")
 
 
 def table():
-    """Rows for the §6 results table: energy change / enstrophy change at day 200 / speckle, versions A, B."""
+    """Rows for the §5 results table: energy change / enstrophy change / speckle at the end of the run, versions A, B, C."""
     def cell(v, t):
         if not ok(f"{v}/{t}"): return "–"
         e = pct(energy(f"{v}/{t}")[1])[-1]; z = pct(enstrophy(f"{v}/{t}"))[-1]
@@ -184,7 +194,7 @@ def table():
         sm[1:-1] = (rv[:-2] + rv[1:-1] + rv[2:]) / 3; sm = (np.roll(sm, 1, 1) + sm + np.roll(sm, -1, 1)) / 3
         sp = float(((rv - sm) ** 2).mean() / (rv ** 2).mean())
         return f"{e:+.2f} % / {z:+.1f} % / {sp:.2f}"
-    rows = "".join(f'<tr><td>{s}</td><td>{cell("jetA", t)}</td><td>{cell("jetB", t)}</td><td>–</td></tr>' for s, t in zip(SCH, TAG))
+    rows = "".join(f'<tr><td>{s}</td><td>{cell("jetA", t)}</td><td>{cell("jetB", t)}</td><td>{cell("jetC", t)}</td></tr>' for s, t in zip(SCH, TAG))
     return rows
 
 
@@ -240,7 +250,7 @@ def vort():
 PICK = {"Three maps": gyre, "Animation": jet, "Energy and enstrophy": ee, "Two small panels": split}
 
 
-HOW = {'toy': 'Nine runs of the released ACCESS-OM3 MOM6 executable (access-om3/2026.05.004, MOM6 d11a149) on Gadi, one per <code>CORIOLIS_SCHEME</code>, each a single one-second step from the same state: the 8 × 8 tiny ocean described above, <code>BOUND_CORIOLIS</code> off, <code>SPLIT</code> off. The model saved <code>CAu</code>, <code>gKEu</code>, \\(q\\) and the transports at the moment it used them; the panels show <code>CAu − gKEu</code> divided by \\(f v\\). Hand formulas match the model to 3 × 10⁻¹⁶ (rounding) at all 64 points for five schemes; <code>ROBUST_ENSTRO</code> to 2 × 10⁻⁶ (see the table). All nine are branches made by the ACCESS Experiment Generator from one YAML file, <code>experiment-generator/toy_all.yaml</code> in <a href="https://github.com/chrisb13/mom6-coriolis-configs">mom6-coriolis-configs</a>, each changing only <code>CORIOLIS_SCHEME</code>, and run together with Payu (18 Nov); they are bit-for-bit identical to earlier runs of the same settings. Scripts in <a href="#appB">Appendix B</a>.', 'run': 'Runs of the released ACCESS-OM3 MOM6 executable (access-om3/2026.05.004, MOM6 d11a149) on Gadi (normalsr), generated by the ACCESS Experiment Generator from a base configuration and a sweep YAML file, and run with Payu: <code>experiment-generator/gyre_schemes.yaml</code> for the gyre, <code>experiment-generator/jet.yaml</code> for the jet, both in <a href="https://github.com/chrisb13/mom6-coriolis-configs">mom6-coriolis-configs</a>. Figures are drawn by <code>scripts/real.py</code> straight from the saved output. 27 of the 28 runs are bit-for-bit identical to a first, hand-built set. Run list in <a href="#sec7">§7</a>, scripts in <a href="#appB">Appendix B</a>.'}
+HOW = {'toy': 'Nine runs of the released ACCESS-OM3 MOM6 executable (access-om3/2026.05.004, MOM6 d11a149) on Gadi, one per <code>CORIOLIS_SCHEME</code>, each a single one-second step from the same state: the 8 × 8 tiny ocean described above, <code>BOUND_CORIOLIS</code> off, <code>SPLIT</code> off. The model saved <code>CAu</code>, <code>gKEu</code>, \\(q\\) and the transports at the moment it used them; the panels show <code>CAu − gKEu</code> divided by \\(f v\\). Hand formulas match the model to 4 × 10⁻¹⁶ (rounding) at all 64 points for eight schemes; <code>ROBUST_ENSTRO</code> to 9 × 10⁻¹⁰, with estimated mid-step inputs (see the table). All nine are branches made by the ACCESS Experiment Generator from one YAML file, <code>experiment-generator/toy_all.yaml</code> in <a href="https://github.com/chrisb13/mom6-coriolis-configs">mom6-coriolis-configs</a>, each changing only <code>CORIOLIS_SCHEME</code>, and run together with Payu (18 Nov); they are bit-for-bit identical to earlier runs of the same settings. Scripts in <a href="#appB">Appendix B</a>.', 'run': 'Runs of the released ACCESS-OM3 MOM6 executable (access-om3/2026.05.004, MOM6 d11a149) on Gadi (normalsr), generated by the ACCESS Experiment Generator from a base configuration and a sweep YAML file, and run with Payu: <code>experiment-generator/gyre_schemes.yaml</code> for the gyre, <code>experiment-generator/jet.yaml</code> for the jet, both in <a href="https://github.com/chrisb13/mom6-coriolis-configs">mom6-coriolis-configs</a>. Figures are drawn by <code>scripts/real.py</code> straight from the saved output. 19 of the 20 jet runs are bit-for-bit identical to a first, hand-built set (the 20th, <code>ROBUST_ENSTRO</code> in version B, differs by one rounding unit, from a different processor layout). The gyre runs shown use 8 times the viscosity of that first set and have no hand-built twin. Run list in <a href="#sec7">§7</a>, scripts in <a href="#appB">Appendix B</a>.'}
 
 
 def howbox(k):
