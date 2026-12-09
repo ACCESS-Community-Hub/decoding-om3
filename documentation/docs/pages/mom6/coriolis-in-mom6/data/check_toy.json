@@ -15,7 +15,8 @@
   "hand_at_point_1e-5": 0.9999963145516434,
   "max_rel_err_all_u_points": 1.6940560295718592e-16,
   "pass": true,
-  "pass_level": 1e-12
+  "pass_level": 1e-12,
+  "net_work_rel": 0.0
  },
  "SADOURNY75_ENSTRO": {
   "model_Cor_at_point_1e-5": 1.0208283350922034,
@@ -33,7 +34,8 @@
   "hand_at_point_1e-5": 1.0208283350922032,
   "max_rel_err_all_u_points": 1.6262953443796693e-16,
   "pass": true,
-  "pass_level": 1e-12
+  "pass_level": 1e-12,
+  "net_work_rel": 0.004519976549735943
  },
  "ARAKAWA_HSU90": {
   "model_Cor_at_point_1e-5": 1.0138843899370904,
@@ -51,7 +53,8 @@
   "hand_at_point_1e-5": 1.0138843899370906,
   "max_rel_err_all_u_points": 3.1929878952311224e-16,
   "pass": true,
-  "pass_level": 1e-12
+  "pass_level": 1e-12,
+  "net_work_rel": 0.0
  },
  "ARAKAWA_LAMB81": {
   "model_Cor_at_point_1e-5": 1.0208286791910723,
@@ -69,7 +72,8 @@
   "hand_at_point_1e-5": 1.0208286791910723,
   "max_rel_err_all_u_points": 1.5498368393527447e-16,
   "pass": true,
-  "pass_level": 1e-12
+  "pass_level": 1e-12,
+  "net_work_rel": -1.4715981367137264e-17
  },
  "ARAKAWA_LAMB_BLEND": {
   "model_Cor_at_point_1e-5": 1.0208286791910723,
@@ -87,7 +91,8 @@
   "hand_at_point_1e-5": 1.0208286791910723,
   "max_rel_err_all_u_points": 1.5498368393527447e-16,
   "pass": true,
-  "pass_level": 1e-12
+  "pass_level": 1e-12,
+  "net_work_rel": -1.4715981367137264e-17
  },
  "ROBUST_ENSTRO": {
   "model_Cor_at_point_1e-5": 0.9999945393103201,
@@ -105,7 +110,8 @@
   "hand_at_point_1e-5": 0.9999945385128313,
   "max_rel_err_all_u_points": 9.275076545633134e-10,
   "pass": true,
-  "pass_level": 1e-08
+  "pass_level": 1e-08,
+  "net_work_rel": -2.6452494380973136e-06
  },
  "WENOVI3RD_PV_ENSTRO": {
   "model_Cor_at_point_1e-5": 0.9063590135445487,
@@ -123,7 +129,8 @@
   "hand_at_point_1e-5": 0.9063590135445487,
   "max_rel_err_all_u_points": 4.347115997973685e-16,
   "pass": true,
-  "pass_level": 1e-12
+  "pass_level": 1e-12,
+  "net_work_rel": 0.0014618788828798077
  },
  "WENOVI5TH_PV_ENSTRO": {
   "model_Cor_at_point_1e-5": 0.9014941258550108,
@@ -141,7 +148,8 @@
   "hand_at_point_1e-5": 0.9014941258550105,
   "max_rel_err_all_u_points": 4.366973570658634e-16,
   "pass": true,
-  "pass_level": 1e-12
+  "pass_level": 1e-12,
+  "net_work_rel": 0.0011195686496443872
  },
  "WENOVI7TH_PV_ENSTRO": {
   "model_Cor_at_point_1e-5": 0.9216192084252786,
@@ -159,6 +167,7 @@
   "hand_at_point_1e-5": 0.9216192084252786,
   "max_rel_err_all_u_points": 4.0657547767310603e-16,
   "pass": true,
-  "pass_level": 1e-12
+  "pass_level": 1e-12,
+  "net_work_rel": 0.007080137094254707
  }
 }

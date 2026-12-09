@@ -18,6 +18,9 @@ WENO's weights come from smoothness indicators of f + zeta, which in the toy dif
 the formulas below copy MOM6's arithmetic in the same order: they are a transcription, not a re-derivation.
 Index convention: Fortran (I,J) corner = NE corner of cell (i,j); arrays here are
 [j-1, i-1] (0-based), doubly periodic, so S(A,dj,di) is A at (j+dj, i+di).
+Also, per scheme, the net work of the Coriolis term over the whole toy (what Lean's keTendency adds up):
+  W = sum_u uh*(CAu - gKEu) + sum_v vh*(CAv - gKEv), reported as W / (sum of |each term|), so 0 means no net work
+  and the size is relative to the work done point by point. The grid is uniform, so dx*dy is a common factor.
 Usage: python check_toy.py [--json out.json]   (toy runs found through paths.py)
 """
 import json, pathlib, sys
@@ -158,7 +161,7 @@ def load(run):
             if a.shape[0] == 9: a = a[1:]
             if a.shape[1] == 9: a = a[:, 1:]
             return a
-        return {n: g(n) for n in ("PV", "vh", "uh", "CAu", "gKEu", "RV", "h", "v")}
+        return {n: g(n) for n in ("PV", "vh", "uh", "CAu", "gKEu", "CAv", "gKEv", "RV", "h", "v")}
 
 def start_state(run):
     """h and v at the start of the step: the h_ic.nc the run used, and the uniform INITIAL_V_CONST of its parameters."""
@@ -200,10 +203,15 @@ def main():
             r["hand_at_point_1e-5"] = h_[j-1, I-1] / 1e-5
             r["max_rel_err_all_u_points"] = float(err.max())
             r["pass"] = bool(err.max() < tol); r["pass_level"] = tol
+        wu, wv = x["uh"] * cor, x["vh"] * (x["CAv"] - x["gKEv"])   # transport x Coriolis acceleration, u- and v-points
+        r["net_work_rel"] = float((wu.sum() + wv.sum()) / (np.abs(wu).sum() + np.abs(wv).sum()))
         out[s] = r
         print(f'{s:20s} model {r["model_Cor_at_point_1e-5"]:.12f}'
               + (f'  hand {r["hand_at_point_1e-5"]:.12f}  max err/max|model| {r["max_rel_err_all_u_points"]:.1e}  '
                  + ("PASS" if r["pass"] else "FAIL") + note if h_ is not None else "  (no hand formula yet)"))
+    print("Net work of the Coriolis term over the toy, sum(uh*Cor_u + vh*Cor_v) / sum|terms| (0 = no net work):")
+    for s, r in out.items():
+        print(f'{s:20s} {r["net_work_rel"]:+.1e}')
     if "--json" in sys.argv:
         pathlib.Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(out, indent=1))
 
