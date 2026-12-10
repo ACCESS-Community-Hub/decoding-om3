@@ -77,7 +77,9 @@ markdown_extensions:
   - pymdownx.caret
   - pymdownx.mark
   - pymdownx.tilde
-  - pymdownx.snippets
+  - pymdownx.snippets:
+      base_path: [docs, documentation/docs]   # pages include files from docs/ (e.g. assets/coriolis-in-mom6/); works from the repo root or documentation/
+      check_paths: true
   - pymdownx.highlight
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
@@ -116,6 +118,9 @@ nav:
     - Vertical Lagrangian Remapping: pages/mom6/vertical-lagrangian-remapping.md
     - Pressure Forces:               pages/mom6/pressure-forces.md
     - Coriolis Term:                 pages/mom6/coriolis-term.md
+    - Coriolis in MOM6:
+      - pages/mom6/coriolis-in-mom6/index.md
+      - Reproducing the page:        pages/mom6/coriolis-in-mom6/reproduce.md
     - Shortwave penetration:         pages/mom6/opacity.md
     - Vertical Lagrangian Remapping Code: pages/mom6/vertical-lagrangian-remapping-code.md
   - Future Topics:                   pages/future-topics.md

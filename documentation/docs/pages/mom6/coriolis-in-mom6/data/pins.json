@@ -1,0 +1,187 @@
+{
+ "commit": "d11a149ccba676d524312328f7eb62560a156dc3",
+ "pins": [
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 33,
+   "end": 46,
+   "what": "list of CORIOLIS_SCHEME options",
+   "sha256": "967361fce6688066e6ecdf786bd548be470b0f7f9f79b9c2e4d885626ee064c4"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 525,
+   "end": 532,
+   "what": "definition of q (abs_vort / h_q)",
+   "sha256": "a30474481bc1f56b7b32256b57fbbd10786a23a1b61ecc4774d0afc0bc8b4976"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 576,
+   "end": 583,
+   "what": "ARAKAWA_LAMB81 weights a,b,c,d,ep_u",
+   "sha256": "0970335c5eb724fc8c2f2543777c5356006b6963a71879c10a193397b901f867"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 709,
+   "end": 714,
+   "what": "SADOURNY75_ENERGY CAu stencil",
+   "sha256": "4cba8d1aa1927512925ca4a5acf8b41e8c7192a26963b6d32d7853375dfdb009"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 716,
+   "end": 720,
+   "what": "SADOURNY75_ENSTRO CAu stencil",
+   "sha256": "c6bfa8c36c69f44397e85ce039c3245f41a2284a12f65e20e45c94aaf4a3ffde"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 729,
+   "end": 751,
+   "what": "ROBUST_ENSTRO CAu",
+   "sha256": "0fa2c7b2b34e04ead803bdbd5f281040678b8b6ef54efc94b030a4c9aaad7255"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 729,
+   "end": 865,
+   "what": "ROBUST_ENSTRO and WENO CAu (all three orders)",
+   "sha256": "d1e8d5ef043b5538575642d68ba10c210c4d4a824890b331efca6487f377cc9d"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 805,
+   "end": 837,
+   "what": "WENOVI5TH_PV_ENSTRO CAu",
+   "sha256": "b1c7602c9d49efe420d59a598e9c32afe30f0801ca9b009287cae262a8e8123c"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 866,
+   "end": 871,
+   "what": "Arakawa & Lamb extra CAu terms (added before the clamp)",
+   "sha256": "603ba11b678b987cba3cc413d459e741a696c1378928a782defabb5743203f3e"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 884,
+   "end": 896,
+   "what": "BOUND_CORIOLIS clamp on CAu",
+   "sha256": "efedddf76b3931a8bc7e8332f2a0ef0bb620a2d36611b9d9511470e893a31533"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 936,
+   "end": 941,
+   "what": "SADOURNY75_ENERGY CAv stencil",
+   "sha256": "4b64d85a213951857258bd05841dc5670e0849176f09d1447b71aaa2e7a33c5a"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 943,
+   "end": 947,
+   "what": "SADOURNY75_ENSTRO CAv stencil",
+   "sha256": "63027bd8acfa7088e8a5d0b3e0d390d7f3a1c4faa50c0819877f648195e458c2"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 1126,
+   "end": 1139,
+   "what": "BOUND_CORIOLIS clamp on CAv",
+   "sha256": "aed6c786ec6b549e939e5dde2bce4d8cfe56ac126a532e058da3329e0b35c0a8"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 1453,
+   "end": 1883,
+   "what": "fac_fn and the WENO reconstructions (to the end of the 7th-order routine)",
+   "sha256": "91e3efc2eb2d4cbafd781e90780557b986d507098a7d9d8a87b9045d2ca67c55"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 2006,
+   "end": 2018,
+   "what": "BOUND_CORIOLIS parameter: help text, default False, schemes that switch it off",
+   "sha256": "da4d9d3147ee1e2d855a69770a88ac8f8a8bc644c545b22c0ebd5dead17c9631"
+  },
+  {
+   "file": "src/core/MOM_barotropic.F90",
+   "start": 3050,
+   "end": 3063,
+   "what": "barotropic Sadourny Coriolis stencil",
+   "sha256": "0dc64e091ce4e2e3ae97bf2c0499a91eacf0f60b0e88b83f51cdf637c3405e25"
+  },
+  {
+   "file": "src/core/MOM_barotropic.F90",
+   "start": 5766,
+   "end": 5771,
+   "what": "SADOURNY parameter and default",
+   "sha256": "e86a12e291f9568d57859e027a3977eff7ecea87f90a9369b4df48d5acae712d"
+  },
+  {
+   "file": "src/core/MOM_dynamics_unsplit.F90",
+   "start": 459,
+   "end": 480,
+   "what": "unsplit last stage: h_av and the Coriolis call",
+   "sha256": "cc1fe47aa9a9ac953493e1a86485adee8336d0fc622c29dce6091c0733c29b3d"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 140,
+   "end": 152,
+   "what": "CorAdCalc declaration (CAu, CAv, uh, vh)",
+   "sha256": "c63b320e9c10c562bd3123e8597551ba4282625aa1ce24cd83e1373df41bc34d"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 565,
+   "end": 575,
+   "what": "ARAKAWA_HSU90 weights a,b,c,d",
+   "sha256": "4fbe2f175c295be21620aa85a3b2233c64b240f341c2bdf05241f1775e61541e"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 585,
+   "end": 630,
+   "what": "ARAKAWA_LAMB_BLEND weights",
+   "sha256": "aead0a40ba6b959428e6fea1ac2d38912ee4da9a29a78d2eead2330b001ac53b"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 726,
+   "end": 727,
+   "what": "ARAKAWA_HSU90 / LAMB CAu",
+   "sha256": "41736e1da81f322d833164fe04d45e757c7b8f0de601942f357b99186fca42c2"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 953,
+   "end": 956,
+   "what": "ARAKAWA_HSU90 / LAMB CAv",
+   "sha256": "a4ee2da3e52212aa0af1c7ac9ea31140bf99fa40786d441d842021a995177592"
+  },
+  {
+   "file": "src/core/MOM_CoriolisAdv.F90",
+   "start": 1111,
+   "end": 1112,
+   "what": "Arakawa & Lamb extra CAv terms",
+   "sha256": "82de525ca94a90b9942adf0ec8e83c5d087543a3cbab1baae370ccd7c2ada0de"
+  },
+  {
+   "file": "src/core/MOM_barotropic.F90",
+   "start": 3542,
+   "end": 3544,
+   "what": "barotropic Coriolis on the change in barotropic velocity (minus Cor_ref_u)",
+   "sha256": "3724febd954ffab448d27eab7055d4d5d82ab4f4a79c3b971b579ce70ccb4424"
+  },
+  {
+   "file": "src/parameterizations/lateral/MOM_hor_visc.F90",
+   "start": 2590,
+   "end": 2598,
+   "what": "BOUND_CORIOLIS_BIHARM defaults to BOUND_CORIOLIS when SMAGORINSKY_AH",
+   "sha256": "83640be04280817e3250551ee018ce3918d79f51873c9e0d7d256f55127f19a5"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "flat": {
+  "q_step": 0.0,
+  "energy": {
+   "energy_change_pct": -4.89659244537739,
+   "max_rel_diff_vs_enstro": 0.00448965125995926
+  },
+  "enstro": {
+   "energy_change_pct": -5.321665150724286,
+   "max_rel_diff_vs_enstro": 0.0
+  },
+  "enstro-sadourny-flip": {
+   "energy_change_pct": -5.321375450708121,
+   "max_rel_diff_vs_enstro": 4.812804818232763e-06
+  },
+  "om3like": {
+   "energy_change_pct": -5.321665201341263,
+   "max_rel_diff_vs_enstro": 5.346204590139791e-10
+  }
+ },
+ "beta": {
+  "q_step": 0.001684919966301839,
+  "energy": {
+   "energy_change_pct": -2.690270103974013,
+   "max_rel_diff_vs_enstro": 0.008585382200980929
+  },
+  "enstro": {
+   "energy_change_pct": -3.495804245551215,
+   "max_rel_diff_vs_enstro": 0.0
+  },
+  "enstro-sadourny-flip": {
+   "energy_change_pct": -3.4958524370001243,
+   "max_rel_diff_vs_enstro": 5.876676163474315e-07
+  },
+  "om3like": {
+   "energy_change_pct": -3.4958039036029565,
+   "max_rel_diff_vs_enstro": 3.543351168033837e-09
+  }
+ },
+ "ridge": {
+  "q_step": 0.09691738340223544,
+  "energy": {
+   "energy_change_pct": -11.560315646648501,
+   "max_rel_diff_vs_enstro": 0.010457103074189678
+  },
+  "enstro": {
+   "energy_change_pct": -11.775958702728662,
+   "max_rel_diff_vs_enstro": 0.0
+  },
+  "enstro-sadourny-flip": {
+   "energy_change_pct": -11.776310218411279,
+   "max_rel_diff_vs_enstro": 5.418908636700692e-06
+  },
+  "om3like": {
+   "energy_change_pct": -11.776647556980302,
+   "max_rel_diff_vs_enstro": 8.570361294757411e-06
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "years": [
+  {
+   "output": "output000",
+   "model_year": 6,
+   "mean_En": {
+    "ENSTRO": 2.243144536467546e+17,
+    "ENERGY": 2.2568442837768598e+17,
+    "ENSTRO+noise": 2.2695681582800093e+17
+   },
+   "pct_vs_enstro": {
+    "ENSTRO": 0.0,
+    "ENERGY": 0.6107385006446364,
+    "ENSTRO+noise": 1.1779723233561468
+   }
+  },
+  {
+   "output": "output001",
+   "model_year": 7,
+   "mean_En": {
+    "ENSTRO": 2.858171597893479e+17,
+    "ENERGY": 2.880389128141644e+17,
+    "ENSTRO+noise": 2.84033487304664e+17
+   },
+   "pct_vs_enstro": {
+    "ENSTRO": 0.0,
+    "ENERGY": 0.7773336724967717,
+    "ENSTRO+noise": -0.6240606708143415
+   }
+  },
+  {
+   "output": "output002",
+   "model_year": 8,
+   "mean_En": {
+    "ENSTRO": 3.257261190705474e+17,
+    "ENERGY": 3.185276528367263e+17,
+    "ENSTRO+noise": 3.2583461640622726e+17
+   },
+   "pct_vs_enstro": {
+    "ENSTRO": 0.0,
+    "ENERGY": -2.2099751332075535,
+    "ENSTRO+noise": 0.033309375370160765
+   }
+  }
+ ],
+ "bands": {
+  "0-200 m": {
+   "ENSTRO": 0.0,
+   "ENERGY": 0.23378942674696646,
+   "ENSTRO+noise": 0.2865625726405252
+  },
+  "200-1000 m": {
+   "ENSTRO": 0.0,
+   "ENERGY": -3.8990253780534,
+   "ENSTRO+noise": 0.26374445004846425
+  },
+  "1000-3000 m": {
+   "ENSTRO": 0.0,
+   "ENERGY": -3.1254685206893895,
+   "ENSTRO+noise": -0.36421279241036775
+  },
+  ">3000 m": {
+   "ENSTRO": 0.0,
+   "ENERGY": -0.059501506482939615,
+   "ENSTRO+noise": 0.023908399054484164
+  }
+ }
+}
